@@ -59,6 +59,7 @@ export default async function DownloadDetailPage({ params }) {
                 {f.label}
               </a>
               <div className="download-file-info">
+                {f.note && <>{f.note} · </>}
                 {f.name} · {f.size}
               </div>
               <div className="download-sha">SHA-256: {f.sha256}</div>
@@ -193,6 +194,18 @@ export default async function DownloadDetailPage({ params }) {
           If something breaks, <Link href="/contact">tell me</Link>.
         </p>
       </section>
+
+      {d.update && (
+        <section className="download-section">
+          <h2>Update it</h2>
+          <p>{d.update.lead}</p>
+          <p>{d.update.before}</p>
+          <Code>{d.update.code}</Code>
+          {d.update.after.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
+      )}
 
       <section className="download-section">
         <h2>Remove it</h2>

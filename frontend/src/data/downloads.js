@@ -6,7 +6,7 @@ export const downloads = [
   {
     slug: "clawd-reminder",
     title: "Clawd Reminder",
-    version: "1.0",
+    version: "1.0.0",
     released: "November 2026",
     status: "First release, tell me what breaks",
     platforms: "Windows and Linux",
@@ -39,26 +39,30 @@ export const downloads = [
       "It is free and it runs entirely on your own computer. It never runs Claude by itself unless you switch on a feature that says so. It does add a short note to the start of each session (see \"What it adds to a session\" below).",
     ],
 
-    // Rebuilt from the app's commit 86d2fa7. When the archives are rebuilt,
-    // the size and sha256 here must be updated by hand.
+    // Built from the app's commit 5158028, into public/downloads/clawd-reminder/.
+    // The app's own updater reads version.json in that folder and downloads the zip,
+    // so three things must always agree: the zip file, the sha256 here, and the
+    // sha256 in version.json. Put a new zip up before version.json points at it.
     files: [
       {
-        label: "Download for Windows",
-        file: "/downloads/clawd-reminder-1.0-windows.zip",
-        name: "clawd-reminder-1.0-windows.zip",
-        size: "639 KB",
-        sha256: "d24329fa178d49b5332892d6be99af5945b90dfb37075c679423acada5d6dffc",
+        label: "Download the zip",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.0.0.zip",
+        name: "clawd-reminder-1.0.0.zip",
+        size: "642 KB",
+        sha256: "b28815af4af7a9ffc7064894cbce664907d5716f5985e50210d094e3053e70f7",
+        note: "Windows and Linux",
       },
       {
-        label: "Download for Linux",
-        file: "/downloads/clawd-reminder-1.0-linux.tar.gz",
-        name: "clawd-reminder-1.0-linux.tar.gz",
-        size: "622 KB",
-        sha256: "58f944d754519296fcb97dde411a736c2d6681ec8e6fc711ea7bb83003953988",
+        label: "Download the tar.gz",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.0.0.tar.gz",
+        name: "clawd-reminder-1.0.0.tar.gz",
+        size: "626 KB",
+        sha256: "c40a6720ffc6edea58e2178113df94dd1930f973c8e6cf491b75d717855adaf0",
+        note: "The same files, for Linux if you prefer",
       },
     ],
     filesNote:
-      "Both hold the same files. The only difference is the line endings, so each one behaves on its own system.",
+      "Both hold the same files. Windows users want the zip.",
 
     screenshots: [
       {
@@ -139,7 +143,7 @@ export const downloads = [
     // Taken from the README's "What it records, and where". Keep it word for word:
     // when the README changes, copy the section again rather than editing this.
     records: {
-      lead: "Nothing is sent anywhere. Everything below is a plain file on your own computer, and deleting it does no harm.",
+      lead: "Nothing is sent anywhere unless you ask: the one thing that reaches out is Check for updates, when you press it. Everything below is a plain file on your own computer, and deleting it does no harm.",
       groups: [
         {
           heading: "In the data folder, inside the ClawdReminder folder (made the first time the hub runs):",
@@ -149,6 +153,7 @@ export const downloads = [
             { name: "keepsakes.json", text: "what builds up over time. Notes that sessions leave (where a project stands, what was not checked, build-log lines, things worth knowing, corrections); your \"For later\" jar; your answers to the questions Clawd asks; how many times you have patted him; for each project, when it was first and last worked on, and which computer it was last on with its git branch and how many files were not committed and commits not pushed." },
             { name: "appreciation-log.jsonl and pending.json", text: "each pat: when, and which session it was for. pending.json holds a pat until that session has been told (see \"What it adds to a session\")." },
             { name: "suggestions.json", text: "ideas that sessions recorded for you, until you act on or dismiss them." },
+            { name: "previous-version", text: "the program files the last update replaced, so they can be put back." },
             { name: "prefs.json", text: "Clawd's art style, and whether costumes, the glow and the ink spot are on." },
           ],
         },
@@ -195,6 +200,17 @@ export const downloads = [
       "The switches in the dashboard's Settings have not all been clicked since the layout changed.",
       "The set-up steps have each been tried, but never all together on a computer that has never had this installed.",
     ],
+
+    // From the README's "Update it".
+    update: {
+      lead: "About in the dashboard has a Check for updates button. It asks maroonraccoon.dev which version is the newest, only when you press it, and sends nothing about your computer.",
+      before: "To update, in the ClawdReminder folder:",
+      code: "python tools/update.py",
+      after: [
+        "It says what is new and asks before changing anything. It downloads the release over HTTPS, checks it against its published checksum, and replaces the program's files. Your notes and settings (data, config.json) are not touched, and the files it replaced are kept in data/previous-version. Afterwards, restart the hub; on Windows, run avatar\build.cmd again for the desktop Clawd.",
+        "Or do it by hand: download the new zip and unzip it over the folder.",
+      ],
+    },
 
     remove: {
       code: "python tools/setup_wizard.py --undo",
