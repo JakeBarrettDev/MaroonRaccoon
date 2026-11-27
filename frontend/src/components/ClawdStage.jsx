@@ -93,6 +93,7 @@ export default function ClawdStage({ scenes = DEFAULT_SCENES, showLabel = true, 
           if (scene.label !== lastLabel) {
             lastLabel = scene.label;
             setLabel(scene.label);
+            if (cv.parentElement) cv.parentElement.dataset.mood = scene.mood;
           }
 
           // Pixel art: one design "pixel" (10 units) is a whole number of device pixels.
@@ -104,6 +105,8 @@ export default function ClawdStage({ scenes = DEFAULT_SCENES, showLabel = true, 
 
           const sincePat = t - patRef.current;
           const it = into % (LOOP[scene.idle] || 32);
+          Mascot.opts.outfits = false; // no seasonal hat here: the page should look the same all year
+          Mascot.opts.aura = false; // his own glow is square rings made for a dark stage; the page glows instead (CSS, by data-mood)
           Mascot.opts.live = true;
           Mascot.Draw(g, ox, oy, sc, scene.mood, t, sincePat, sincePat < 2.6, scene.idle, it, "Pixel");
           Mascot.opts.live = false;
