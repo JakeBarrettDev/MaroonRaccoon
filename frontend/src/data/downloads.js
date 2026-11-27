@@ -25,20 +25,22 @@ export const downloads = [
       "It is free and it runs entirely on your own computer. It never runs Claude by itself unless you switch on a feature that says so. It does add a short note to the start of each session (see \"What it adds to a session\" below).",
     ],
 
+    // Rebuilt from the app's commit 86d2fa7. When the archives are rebuilt,
+    // the size and sha256 here must be updated by hand.
     files: [
       {
         label: "Download for Windows",
         file: "/downloads/clawd-reminder-1.0-windows.zip",
         name: "clawd-reminder-1.0-windows.zip",
-        size: "623 KB",
-        sha256: "b7880ed4cd9acbf747a0ac9dc092065d6bfb4e039f94c9b4a2a1dc41a346736a",
+        size: "639 KB",
+        sha256: "d24329fa178d49b5332892d6be99af5945b90dfb37075c679423acada5d6dffc",
       },
       {
         label: "Download for Linux",
         file: "/downloads/clawd-reminder-1.0-linux.tar.gz",
         name: "clawd-reminder-1.0-linux.tar.gz",
-        size: "606 KB",
-        sha256: "ba5143ce7a2e2c28b2603a9928e6109bf7bef0e06d06c664ae3762c723a24465",
+        size: "622 KB",
+        sha256: "58f944d754519296fcb97dde411a736c2d6681ec8e6fc711ea7bb83003953988",
       },
     ],
     filesNote:
@@ -75,26 +77,37 @@ export const downloads = [
       "Windows or Linux. (macOS probably works for everything except the desktop Clawd, and has not been tried.)",
     ],
 
+    // From the README's "Set it up".
     setup: [
       {
         title: "Unpack it",
         text: "Unpack the download on the computer where you use Claude Code. You get a folder called ClawdReminder. Keep it somewhere it can stay.",
       },
       {
-        title: "Install the hook and start the hub",
-        text: "In that folder, run:",
-        code: "python tools/install.py\npython bridge/bridge.py",
-        after: "On Linux, use python3 in place of python.",
+        title: "Run the set-up",
+        lines: [
+          { name: "Windows", text: "double-click \"Set up Clawd Reminder.cmd\" in that folder." },
+          { name: "Linux", text: "run ./setup.sh in that folder." },
+        ],
+        after:
+          "It is five short steps: connect Claude Code, start the hub, start it at login, put Clawd on the desktop (Windows), and open the dashboard. Each step says what it will change before it changes it, and you can say no to any of them.",
       },
       {
-        title: "Open the dashboard",
-        text: "Open http://localhost:8787 and start a new Claude Code session. It appears on the page within a second or two.",
+        title: "Start a new Claude Code session",
+        text: "It appears on the dashboard within a second or two, and the page introduces Clawd the first time you open it.",
       },
     ],
     setupNote:
-      "The first command adds a hook to ~/.claude/settings.json so Claude Code tells the hub when a session starts, works, needs you or finishes. It keeps a copy of your settings as they were (settings.json.bak-before-clawd-reminder) and touches nothing else in the file. python tools/install.py --show prints what it would write without writing it.",
+      "To see the steps without doing any of them:",
+    setupNoteCode: "python tools/setup_wizard.py --dry-run",
 
     optional: [
+      {
+        title: "By hand, if you prefer",
+        code: "python tools/install.py\npython bridge/bridge.py",
+        after:
+          "Then open http://localhost:8787. The first command adds a hook to ~/.claude/settings.json so Claude Code tells the hub when a session starts, works, needs you or finishes. It keeps a copy of your settings as they were (settings.json.bak-before-clawd-reminder) and touches nothing else in the file. python tools/install.py --show prints what it would write without writing it. On Linux, use python3 in place of python.",
+      },
       {
         title: "Clawd in a terminal",
         code: "python terminal/clawd.py",
@@ -107,40 +120,70 @@ export const downloads = [
       },
     ],
     optionalNote:
-      "Starting the hub at login, and the optional extras (a phone view, a usage pacer, the weather and more, all switched off), are covered in README.md and EXTRAS.md inside the download.",
+      "The optional extras (a phone view, a usage pacer, the weather and more, all switched off) are covered in EXTRAS.md inside the download.",
 
-    // Taken from the README's "What it records, and where". Keep it word for word.
+    // Taken from the README's "What it records, and where". Keep it word for word:
+    // when the README changes, copy the section again rather than editing this.
     records: {
-      lead: "Everything stays in the data folder inside the ClawdReminder folder. Nothing is sent anywhere.",
-      items: [
-        "For each session: its project folder's name, the name the session goes by in Claude Code, whether it is working, waiting or finished, and a few words on what it is doing: the name of a file being edited, or a command's own description (its first few words if it has none).",
-        "Claude Code's own notices, such as \"Claude needs your permission to use Bash\".",
-        "For the project's folder, if it is a git checkout: the branch, how many files are not committed and how many commits are not pushed.",
-        "A tally per project: prompts, edits, commands, and which files were edited.",
-        "Notes that sessions choose to leave about where a project stands.",
-        "What you type into the dashboard yourself.",
+      lead: "Nothing is sent anywhere. Everything below is a plain file on your own computer, and deleting it does no harm.",
+      groups: [
+        {
+          heading: "In the data folder, inside the ClawdReminder folder (made the first time the hub runs):",
+          items: [
+            { name: "sessions.json", text: "your sessions. For each: its project folder's name, the name the session goes by in Claude Code, which computer it is on, whether it is working, waiting or finished, Claude Code's own notice if there is one (\"Claude needs your permission to use Bash\"), and a few words on what it is doing: the name of a file being edited, or a command's own description (its first few words if it has none)." },
+            { name: "recap.json", text: "a log of the last 48 hours: the time, the project and the kind of each step (a prompt was sent, a file was edited, a command was run, a turn finished), with the same few words. It also holds where each session's transcript file is on this computer: the path, not the contents." },
+            { name: "keepsakes.json", text: "what builds up over time. Notes that sessions leave (where a project stands, what was not checked, build-log lines, things worth knowing, corrections); your \"For later\" jar; your answers to the questions Clawd asks; how many times you have patted him; for each project, when it was first and last worked on, and which computer it was last on with its git branch and how many files were not committed and commits not pushed." },
+            { name: "appreciation-log.jsonl and pending.json", text: "each pat: when, and which session it was for. pending.json holds a pat until that session has been told (see \"What it adds to a session\")." },
+            { name: "suggestions.json", text: "ideas that sessions recorded for you, until you act on or dismiss them." },
+            { name: "prefs.json", text: "Clawd's art style, and whether costumes, the glow and the ink spot are on." },
+          ],
+        },
+        {
+          heading: "Only if you switch on the extra that uses them:",
+          items: [
+            { name: "token.txt", text: "the key other devices must present (phone and other screens)." },
+            { name: "usage.json and statusline-last.json", text: "your plan's usage percentages and reset times (usage pacer)." },
+            { text: "Written recaps are kept in recap.json." },
+          ],
+        },
+        {
+          heading: "Beside the hooks (hooks/queue.jsonl, hooks/down):",
+          items: [
+            { text: "what a hook could not deliver while the hub was not running, sent when it is back." },
+          ],
+        },
+        {
+          heading: "Elsewhere:",
+          items: [
+            { text: "The desktop Clawd keeps his own choices (where he sits, his size, his menu settings) in %APPDATA%\\ClawdReminder." },
+            { text: "The dashboard keeps that screen's choices (text size, colours, sound on or off) in your browser." },
+          ],
+        },
       ],
       after: [
-        "Your prompts and Claude's replies are not sent to the hub. The one exception is the written recap, which is off unless you switch it on: it reads short excerpts of this computer's own session transcripts to write its summary.",
+        "Your prompts and Claude's replies are not recorded. The one exception is the written recap, which is off unless you switch it on: it reads short excerpts of this computer's own session transcripts to write its summary.",
         "By default the hub answers only this computer. Letting a phone or another computer at home see it is a setting (\"lan\": true in config.json), and those devices must present a key.",
       ],
     },
 
     // Taken from the README's "What it adds to a session" and "What runs Claude".
     addsToSession: [
-      "When a session starts, the hook adds a note of about 300 words to it. The note tells Claude that it may leave a line on where the project stands, what it did not check, and ideas worth your attention, and how to do so. If the project has earlier notes, the newest are added too, so the session knows where things were left.",
-      "That note is part of the session's context, so it costs a little of your usage each session. To switch it off, put \"notes\": false, \"suggestions\": false, \"primer\": false in config.json and restart the hub. The dashboard still shows your sessions; those two lists stay empty.",
+      "When a session starts, the hook adds a note of about 300 words to it. The note tells Claude that it may leave a line on where the project stands, what it did not check, and ideas worth your attention, and how to do so. That is where \"Where things stand\" and \"Not checked\" on the dashboard come from. If the project has earlier notes, the newest are added too, so the session knows where things were left.",
+      "When you pat Clawd for a session, that session is told so with its next prompt, in one line.",
+      "Those notes are part of the session's context, so they cost a little of your usage. To switch the start-of-session note off, put \"notes\": false, \"suggestions\": false, \"primer\": false in config.json and restart the hub. The dashboard still shows your sessions; those two lists stay empty.",
       "Nothing runs Claude by default. One feature does, if you switch it on: a written recap of the last few hours. It says so beside its button.",
     ],
 
+    // From the README's "What is not done", in the first person.
     notDone: [
-      "It has run on my Windows PC and on one Linux server (the hub, the hooks with hand-made events, and the tests).",
-      "Not yet tried: a fresh Windows PC, a real Claude Code session on Linux, macOS.",
       "The optional extras have not been set up from scratch on anyone else's computer.",
+      "It has run on my Windows PC and on one Linux server (the hub, the hooks with hand-made events, and the tests). Not yet tried: a fresh Windows PC, a real Claude Code session on Linux, macOS.",
+      "The switches in the dashboard's Settings have not all been clicked since the layout changed.",
+      "The set-up steps have each been tried, but never all together on a computer that has never had this installed.",
     ],
 
     remove: {
-      code: "python tools/install.py --remove",
+      code: "python tools/setup_wizard.py --undo",
       after: "Then delete the folder.",
     },
   },

@@ -107,13 +107,23 @@ export default async function DownloadDetailPage({ params }) {
           {d.setup.map((s) => (
             <li key={s.title}>
               <strong>{s.title}</strong>
-              <p>{s.text}</p>
+              {s.text && <p>{s.text}</p>}
+              {s.lines && (
+                <ul>
+                  {s.lines.map((l) => (
+                    <li key={l.name}>
+                      <strong>{l.name}:</strong> {l.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {s.code && <Code>{s.code}</Code>}
               {s.after && <p>{s.after}</p>}
             </li>
           ))}
         </ol>
         <p>{d.setupNote}</p>
+        {d.setupNoteCode && <Code>{d.setupNoteCode}</Code>}
 
         {d.optional.map((o) => (
           <div key={o.title} className="download-optional">
@@ -130,11 +140,25 @@ export default async function DownloadDetailPage({ params }) {
         <p>
           <strong>{d.records.lead}</strong>
         </p>
-        <ul>
-          {d.records.items.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
+        {d.records.groups.map((g) => (
+          <div key={g.heading}>
+            <p>
+              <strong>{g.heading}</strong>
+            </p>
+            <ul>
+              {g.items.map((r) => (
+                <li key={r.name || r.text}>
+                  {r.name && (
+                    <>
+                      <code className="download-filename">{r.name}</code>:{" "}
+                    </>
+                  )}
+                  {r.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         {d.records.after.map((p) => (
           <p key={p}>{p}</p>
         ))}
