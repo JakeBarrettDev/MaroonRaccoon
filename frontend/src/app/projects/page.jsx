@@ -1,7 +1,20 @@
 import PageHero from "@/components/PageHero";
+import Link from "next/link";
+import { getDownload } from "@/data/downloads";
 
 export default function ProjectsPage() {
+  const clawd = getDownload("clawd-reminder");
+
   const projects = [
+    {
+      title: clawd.title,
+      description: clawd.summary,
+      status: "Shipped",
+      timeline: clawd.released,
+      link: `/downloads/${clawd.slug}`,
+      linkLabel: "Free download",
+      note: "Unofficial fan project, not affiliated with Anthropic."
+    },
     {
       title: "Jeff Conners Art",
       description: "Jeff Conners Art is a personal portfolio showcasing the artistic works of Jeff Conners. The website aims to provide an immersive experience for art enthusiasts and potential clients.",
@@ -40,7 +53,15 @@ export default function ProjectsPage() {
             <div className="project-status-badge">{project.status}</div>
             <h3 className="project-title">{project.title}</h3>
             <p className="project-description">{project.description}</p>
-            <div className="project-timeline">Expected: {project.timeline}</div>
+            {project.note && <p className="download-small">{project.note}</p>}
+            <div className="project-timeline">
+              {project.status === "Shipped" ? "Released" : "Expected"}: {project.timeline}
+            </div>
+            {project.link && (
+              <Link href={project.link} className="project-link">
+                {project.linkLabel}
+              </Link>
+            )}
           </div>
         ))}
       </div>
