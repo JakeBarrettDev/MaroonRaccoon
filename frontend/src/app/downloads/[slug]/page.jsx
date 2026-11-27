@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import ClawdStage from "@/components/ClawdStage";
 import { downloads, getDownload } from "@/data/downloads";
 
 // One page per entry in src/data/downloads.js, built ahead of time.
@@ -69,6 +70,12 @@ export default async function DownloadDetailPage({ params }) {
 
       {d.screenshots?.length > 0 && (
         <section className="download-shots">
+          {d.feature?.animated && (
+            <figure className="download-shot">
+              <ClawdStage showLabel={false} />
+              <figcaption>Clawd, drawn live by the app's own code. Click him for a pat.</figcaption>
+            </figure>
+          )}
           {d.screenshots.map((s) => (
             <figure key={s.src} className="download-shot">
               <Image

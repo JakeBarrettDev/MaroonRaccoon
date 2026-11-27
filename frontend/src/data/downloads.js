@@ -20,6 +20,17 @@ export const downloads = [
     // One line for the "Also shipped" row on /projects.
     blurb: "a free desk companion for Claude Code users (unofficial fan project)",
 
+    // The big picture beside the entry on /downloads.
+    // animated: true draws Clawd live with the app's own code (components/ClawdStage.jsx);
+    // the picture is then only what shows if that cannot run.
+    feature: {
+      animated: true,
+      src: "/ClawdReminderScreenshots/PattingHead.png",
+      width: 1543,
+      height: 1783,
+      alt: "Clawd, a pixel crab, with his eyes closed and a heart above him.",
+    },
+
     // Kept visible on the card and at the top of the detail page.
     disclaimer:
       "This is an unofficial fan project. It is not made by, endorsed by or affiliated with Anthropic. \"Claude\" and Clawd belong to Anthropic.",
