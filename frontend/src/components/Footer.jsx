@@ -21,6 +21,7 @@ export default function Footer() {
           <Link href="/#about">About</Link>
           <Link href="/services">Services</Link>
           <Link href="/projects">Projects</Link>
+          <Link href="/downloads">Downloads</Link>
           <Link href="/contact">Contact</Link>
         </nav>
 

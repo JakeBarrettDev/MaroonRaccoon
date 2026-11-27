@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import PageHero from "@/components/PageHero";
+import { downloads } from "@/data/downloads";
 
 export const metadata = {
   title: "Projects & Portfolio",
@@ -139,6 +140,20 @@ export default function ProjectsPage() {
           {upcoming.map((item) => (
             <span key={item.title}>
               <strong>{item.title}</strong>, {item.blurb}
+            </span>
+          ))}
+        </p>
+      )}
+
+      {downloads.length > 0 && (
+        <p className="projects-upcoming">
+          <span className="eyebrow">Also shipped</span>
+          {downloads.map((d) => (
+            <span key={d.slug}>
+              <Link href={`/downloads/${d.slug}`}>
+                <strong>{d.title}</strong>
+              </Link>
+              , {d.blurb}
             </span>
           ))}
         </p>
