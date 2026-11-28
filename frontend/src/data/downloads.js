@@ -6,9 +6,9 @@ export const downloads = [
   {
     slug: "clawd-reminder",
     title: "Clawd Reminder",
-    version: "1.0.0",
+    version: "1.1.0",
     released: "November 2026",
-    status: "First release, tell me what breaks",
+    status: "Version 1.1, tell me what breaks",
     platforms: "Windows and Linux",
     price: "Free, no sign-up",
     license: "MIT licence",
@@ -39,25 +39,25 @@ export const downloads = [
       "It is free and it runs entirely on your own computer. It never runs Claude by itself unless you switch on a feature that says so. It does add a short note to the start of each session (see \"What it adds to a session\" below).",
     ],
 
-    // Built from the app's commit 5158028, into public/downloads/clawd-reminder/.
+    // Built from the app's commit 1b41ef5, into public/downloads/clawd-reminder/.
     // The app's own updater reads version.json in that folder and downloads the zip,
     // so three things must always agree: the zip file, the sha256 here, and the
     // sha256 in version.json. Put a new zip up before version.json points at it.
     files: [
       {
         label: "Download the zip",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.0.0.zip",
-        name: "clawd-reminder-1.0.0.zip",
-        size: "642 KB",
-        sha256: "b28815af4af7a9ffc7064894cbce664907d5716f5985e50210d094e3053e70f7",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.1.0.zip",
+        name: "clawd-reminder-1.1.0.zip",
+        size: "663 KB",
+        sha256: "38c18b6af53c9b178193de9b1b5249eb095b0603e83710a3a948c24ab0739ff5",
         note: "Windows and Linux",
       },
       {
         label: "Download the tar.gz",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.0.0.tar.gz",
-        name: "clawd-reminder-1.0.0.tar.gz",
-        size: "626 KB",
-        sha256: "c40a6720ffc6edea58e2178113df94dd1930f973c8e6cf491b75d717855adaf0",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.1.0.tar.gz",
+        name: "clawd-reminder-1.1.0.tar.gz",
+        size: "646 KB",
+        sha256: "1d803af683dd2ea16321eb9b7510aa80f9ccec7b2e61a68825c734ef6fa7bf27",
         note: "The same files, for Linux if you prefer",
       },
     ],
@@ -78,7 +78,7 @@ export const downloads = [
         height: 301,
         pixelated: true,
         alt: "A small Clawd sitting on the Windows desktop, with a tick and an hourglass beside him.",
-        caption: "Clawd on the desktop (Windows only): one session finished, one still working.",
+        caption: "Clawd on the Windows desktop: one session finished, one still working.",
       },
     ],
 
@@ -86,7 +86,8 @@ export const downloads = [
       { name: "A hub", text: "a small Python program on your computer that your Claude Code sessions report to." },
       { name: "A dashboard", text: "Clawd, a list of your sessions grouped by what they need, where each project was left, and a jar for ideas to come back to." },
       { name: "Clawd in a terminal", text: "the same crab and two or three lines of status, for a spare terminal tab." },
-      { name: "Clawd on the desktop (Windows only)", text: "a small transparent Clawd that sits on your desktop and reacts as sessions work, finish or need you." },
+      { name: "Clawd on the desktop (Windows and Linux)", text: "a small transparent Clawd that sits on your desktop and reacts as sessions work, finish or need you." },
+      { name: "A Clawd with things to do", text: "When it is quiet he potters: coffee (tea after 5 PM), a book, a guitar, knitting, a yo-yo, fishing, painting, a puzzle cube, explaining something to a rubber duck, and more, in a shuffled order so the same few do not keep coming round. Between them he fidgets. While a session works he acts out what it is doing. Two minutes after a session finishes, the green glow goes on saying \"done\" and he goes back to pottering." },
     ],
 
     requirements: [
@@ -108,7 +109,7 @@ export const downloads = [
           { name: "Linux", text: "run ./setup.sh in that folder." },
         ],
         after:
-          "It is five short steps: connect Claude Code, start the hub, start it at login, put Clawd on the desktop (Windows), and open the dashboard. Each step says what it will change before it changes it, and you can say no to any of them.",
+          "It is five short steps: connect Claude Code, start the hub, start it at login, put Clawd on the desktop, and open the dashboard. Each step says what it will change before it changes it, and you can say no to any of them.",
       },
       {
         title: "Start a new Claude Code session",
@@ -130,6 +131,23 @@ export const downloads = [
         title: "Clawd in a terminal",
         code: "python terminal/clawd.py",
         after: "q or Ctrl+C leaves. --demo walks through his moods without the hub.",
+      },
+      {
+        title: "Clawd on the desktop (Linux)",
+        code: "python3 tools/desktop_clawd.py",
+        after:
+          "A small see-through window, always on top, with the dashboard's own Clawd in it: the same drawing, so everything he does on the page he does here. Under him, one line says whose turn it is (\"my-project · needs you\").",
+        points: [
+          { text: "Click him to pat him. Drag him to move him. Scroll over him to change his size. Right-click for his menu: open the dashboard, size, always on top, put him away." },
+          { name: "What it needs", text: "GTK 3 and WebKitGTK with their Python bindings, from your system's own packages. python3 tools/desktop_clawd.py --check says whether they are there, and gives the one line that installs them if not (on Debian and Ubuntu: sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1). The program itself downloads nothing." },
+          { name: "Without installing anything", text: "python3 tools/desktop_clawd.py --window opens him in a plain small window of a Chromium-family browser. Not see-through and not on top, but it is him." },
+          { name: "Wayland", text: "a Wayland desktop does not let a program place its own window or keep it on top. Where X11 programs can run too (XWayland, on most desktops), he starts as one, and both work. --wayland turns that off." },
+          { name: "At login", text: "set-up offers to add ~/.config/autostart/clawd-reminder-desktop.desktop. --undo removes it." },
+          { name: "Kept", text: "where he sits and his size, in data/desktop-clawd.json." },
+          { text: "He has less of a menu than the Windows one: no art styles, sounds, profiles or screen saver. The hub must be running first." },
+        ],
+        warning:
+          "This one has not been run on a real Linux desktop yet. The page it shows was checked in a browser; the window around it was written carefully and read through, and that is all. If it does not start, the message it prints is the thing to send me.",
       },
       {
         title: "Clawd on the desktop (Windows)",
@@ -199,6 +217,8 @@ export const downloads = [
       "It has run on my Windows PC and on one Linux server (the hub, the hooks with hand-made events, and the tests). Not yet tried: a fresh Windows PC, a real Claude Code session on Linux, macOS.",
       "The switches in the dashboard's Settings have not all been clicked since the layout changed.",
       "The set-up steps have each been tried, but never all together on a computer that has never had this installed.",
+      "The Linux desktop Clawd (new in 1.1) has not been run on a real Linux desktop; see its section above.",
+      "New in 1.1, the fidgets, the seven newest things to do and the second takes while working are drawn in the Pixel style only (the default). They have been checked as still pictures, and the order he does things in by a simulated twenty minutes; nobody has yet watched them all in motion. The terminal Clawd has none of them.",
     ],
 
     // From the README's "Update it".
@@ -207,7 +227,7 @@ export const downloads = [
       before: "To update, in the ClawdReminder folder:",
       code: "python tools/update.py",
       after: [
-        "It says what is new and asks before changing anything. It downloads the release over HTTPS, checks it against its published checksum, and replaces the program's files. Your notes and settings (data, config.json) are not touched, and the files it replaced are kept in data/previous-version. Afterwards, restart the hub; on Windows, run avatar\build.cmd again for the desktop Clawd.",
+        "It says what is new and asks before changing anything. It downloads the release over HTTPS, checks it against its published checksum, and replaces the program's files. Your notes and settings (data, config.json) are not touched, and the files it replaced are kept in data/previous-version. Afterwards, restart the hub; on Windows, run avatar\\build.cmd again for the desktop Clawd.",
         "Or do it by hand: download the new zip and unzip it over the folder.",
       ],
     },

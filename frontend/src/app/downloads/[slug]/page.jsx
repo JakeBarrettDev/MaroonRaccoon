@@ -142,6 +142,21 @@ export default async function DownloadDetailPage({ params }) {
             <h3>{o.title}</h3>
             <Code>{o.code}</Code>
             <p>{o.after}</p>
+            {o.points && (
+              <ul>
+                {o.points.map((pt) => (
+                  <li key={pt.text}>
+                    {pt.name && <strong>{pt.name}: </strong>}
+                    {pt.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {o.warning && (
+              <p>
+                <strong>{o.warning}</strong>
+              </p>
+            )}
           </div>
         ))}
         <p>{d.optionalNote}</p>
