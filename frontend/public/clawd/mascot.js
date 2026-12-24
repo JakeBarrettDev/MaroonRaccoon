@@ -1,7 +1,7 @@
 /*
- * Clawd's drawing code, copied unchanged from Clawd Reminder 1.1.0
- * (dashboard/index.html, from "const MOODS" to the end of "const Mascot", app commit 1b41ef5).
- * MIT licence, Copyright (c) 2026 Jake. Clawd himself belongs to Anthropic; this is an unofficial fan project.
+ * Clawd's drawing code, copied unchanged from Clawd Reminder 1.2.0
+ * (dashboard/index.html, from "const MOODS" to the end of "const Mascot", app commit e026188).
+ * MIT licence, Copyright (c) 2026 Maroon Raccoon. Clawd himself belongs to Anthropic; this is an unofficial fan project.
  *
  * Do not edit by hand. To update, copy the same block from the app again and keep the
  * wrapper lines at the top and bottom of this file.
@@ -13,6 +13,7 @@ const IDLES = ['None', 'Stretch', 'Guitar', 'Coffee', 'Book', 'Laptop', 'March',
   'Yoyo', 'Bubbles', 'Balloon', 'Skip', 'Snack', 'Butterfly', 'Plane', 'Knit',
   'Duck', 'Fish', 'Telescope', 'Easel', 'Cube', 'Sweep', 'Boat',          // Pixel only, like everything below
   'Tap', 'Claw', 'Tilt', 'Sneeze', 'Nod',                                 // fidgets: a second or two, between things
+  'Write', 'Globe', 'Gift',                                               // an entry for the Inkwell; a snow globe; a parcel he should not be shaking
   'Hourglass', 'Search', 'Ponder'];                                       // second takes on waiting, searching and thinking
 const STYLES = ['Rounded', 'Pixel', 'Stitched', 'Outline', 'ThreeD', 'Blocky3D'];
 
@@ -125,7 +126,7 @@ const Mascot = (() => {
   // exactly the device pixels GDI+ would fill, so the scene matches the Windows screensaver.
   // shade: the Pixel style drawn large (the scene's mid and close shots) gets a few tones of his own colour, lit from the upper left.
   // ink: the tip of his right claw is stained from typing and writing (it is on the left as he faces you).
-  const opts = { celebrateKind: 0, outfits: true, plain: false, gdi: false, aura: true, shade: false, ink: true, radio: false, live: false, relaxed: false };      // aura: his glow, and the sparkles when he has finished
+  const opts = { celebrateKind: 0, outfits: true, decor: true, plain: false, gdi: false, aura: true, shade: false, ink: true, radio: false, live: false, relaxed: false };      // aura: his glow, and the sparkles when he has finished
   const CelebrateLengths = [2.2, 1.5, 2.8, 3.2, 3.2];
   function CelebrateLength() { return CelebrateLengths[opts.celebrateKind]; }
 
@@ -281,8 +282,8 @@ const Mascot = (() => {
     Block(g, c, x, y + w, w, size - w * 2); Block(g, c, x + size - w, y + w, w, size - w * 2);
   }
 
-  // Seasonal hats: on for the second half of November.
-  function HatOn() { const d = new Date(); return opts.outfits && d.getMonth() === 10 && d.getDate() >= 15; }
+  // Seasonal hats: a pilgrim's in the second half of November, a red one through December, a party hat for New Year.
+  function HatOn() { return opts.outfits && Season.hat() !== ''; }
 
   // Where the butterfly is: coming in from the right, resting on his head, leaving to the left.
   function ButterflyAt(it) {
@@ -301,6 +302,34 @@ const Mascot = (() => {
     if (it < 1.0 || it > 8.6) return [222, 46];
     const a = (it - 1.0) / 7.6 * PI * 4;
     return [120 + 100 * Math.cos(a), 6 - 28 * sin(a)];
+  }
+
+  // A striped party hat with a pompom.
+  function PartyHat(g, pixel, headY) {
+    const pink = [255, 120, 150], gold = [255, 210, 61], white = [255, 255, 255];
+    if (pixel) {
+      Block(g, pink, 90, headY - 10, 60, 10); Block(g, gold, 100, headY - 20, 40, 10);
+      Block(g, pink, 110, headY - 30, 20, 10); Block(g, white, 115, headY - 40, 10, 10);
+    } else {
+      Polygon(g, pink, [[120, headY - 46], [94, headY + 3], [146, headY + 3]]);
+      Line(g, gold, 5, 104, headY - 12, 136, headY - 12); Line(g, gold, 5, 111, headY - 28, 129, headY - 28);
+      Ellipse(g, white, 113, headY - 54, 14, 14);
+    }
+  }
+
+  // A soft red hat with a white band, its end flopped over to one side under the weight of the bobble.
+  function SantaHat(g, pixel, headY) {
+    const red = [204, 48, 54], deep = [164, 34, 44], white = [246, 244, 240];
+    if (pixel) {
+      Block(g, red, 100, headY - 40, 50, 10); Block(g, red, 90, headY - 30, 80, 10); Block(g, red, 80, headY - 20, 90, 10);
+      Block(g, deep, 150, headY - 30, 20, 10); Block(g, deep, 140, headY - 20, 30, 10);
+      Block(g, white, 170, headY - 30, 20, 20);
+      Block(g, white, 70, headY - 10, 100, 10);
+    } else {
+      Polygon(g, red, [[78, headY - 2], [90, headY - 28], [108, headY - 43], [132, headY - 47], [158, headY - 38], [182, headY - 16], [172, headY - 9], [162, headY - 2]]);
+      Ellipse(g, white, 168, headY - 21, 20, 20);
+      Fill(g, white, 70, headY - 10, 100, 15, 7);
+    }
   }
 
   // How a celebration moves the whole figure. Returns how far he is off the ground, and the stretch.
@@ -356,18 +385,7 @@ const Mascot = (() => {
       }
       return;
     }
-    if (kind === 4) {
-      // A striped party hat with a pompom.
-      const pink = [255, 120, 150], gold = [255, 210, 61], white = [255, 255, 255];
-      if (pixel) {
-        Block(g, pink, 90, headY - 10, 60, 10); Block(g, gold, 100, headY - 20, 40, 10);
-        Block(g, pink, 110, headY - 30, 20, 10); Block(g, white, 115, headY - 40, 10, 10);
-      } else {
-        Polygon(g, pink, [[120, headY - 46], [94, headY + 3], [146, headY + 3]]);
-        Line(g, gold, 5, 104, headY - 12, 136, headY - 12); Line(g, gold, 5, 111, headY - 28, 129, headY - 28);
-        Ellipse(g, white, 113, headY - 54, 14, 14);
-      }
-    }
+    if (kind === 4) PartyHat(g, pixel, headY);
     // Confetti falling past.
     const alpha = Math.trunc(255 * Math.min(1.0, (CelebrateLength() - it) / 0.5));
     for (let i = 0; i < 16; i++) {
@@ -437,7 +455,7 @@ const Mascot = (() => {
     }
   }
 
-  // Seasonal hats. The first: a pilgrim hat for the second half of November.
+  // What is on his head: the headphones, or the hat for the time of year.
   function DrawOutfit(g, pixel, headY) {
     if (wearNow > 0) {            // on their way on or off they are held above his head, coming down or going up
       const up = (1 - wearNow) * 40;
@@ -445,6 +463,16 @@ const Mascot = (() => {
       return;
     }
     if (!HatOn()) return;
+    const hat = Season.hat();
+    g.save();
+    g.translate(sideNow ? (pixel ? 30 : 26) : (halfNow ? 10 : 0), 0);         // turned, his head is narrower and further over
+    if (hat === 'santa') SantaHat(g, pixel, headY);
+    else if (hat === 'party') PartyHat(g, pixel, headY);
+    else PilgrimHat(g, pixel, headY);
+    g.restore();
+  }
+
+  function PilgrimHat(g, pixel, headY) {
     const felt = [34, 30, 30], band = [96, 72, 50], gold = [232, 190, 80];
     if (pixel) {
       Block(g, felt, 90, headY - 40, 60, 30); Block(g, band, 90, headY - 20, 60, 10);
@@ -523,7 +551,7 @@ const Mascot = (() => {
   // Things held in the right claw are reached for with that arm a pixel out and down; things held in both are met by
   // both claws coming together in front of him, empty, the frame before.
   function FetchRight(a) { return a === 'Coffee' || a === 'Book' || a === 'Duck' || a === 'Fish' || a === 'Telescope' || a === 'Search' || a === 'Hourglass'; }
-  function FetchBoth(a) { return a === 'Cube' || a === 'Boat' || a === 'Knit'; }
+  function FetchBoth(a) { return a === 'Cube' || a === 'Boat' || a === 'Knit' || a === 'Write' || a === 'Globe' || a === 'Gift'; }
   function FetchOut(a) { return FetchRight(a) || FetchBoth(a) || a === 'Think' ? FETCH : 0; }
   function FetchIn(a, it) { return a === 'Laptop' ? (it < 1.0 ? 2 * STEP : 0) : FetchOut(a); }      // no laptop to get out when he goes straight back to typing
   function Between(idle, mood, it) {
@@ -858,6 +886,24 @@ const Mascot = (() => {
       const made = it > 9.5;
       eyeMood = made ? 'Done' : 'Ambient'; hideLeft = true; hideRight = true;
       if (!made) { forcedGaze = 5; forcedGazeY = 5; }
+    } else if (idle === 'Write') {
+      // An entry for the Inkwell: eyes along the line as it is written, a look up for the next word, and at the end his
+      // claw held up, to see what the ink has done to it this time.
+      const done = it > 11.4;
+      eyeMood = done && it > 12.4 ? 'Done' : 'Ambient'; hideLeft = !done; hideRight = true;
+      if (done) { upLeft = it > 11.52; halfLeft = !upLeft; forcedGaze = -6; forcedGazeY = -6; }
+      else { const p = it % 2.2 / 1.9; forcedGaze = p > 1 ? 6 : -5 + 10 * p; forcedGazeY = p > 1 ? -6 : 5; }
+    } else if (idle === 'Globe') {
+      // A snow globe: a good shake, and then watching it all come down on somebody very like him.
+      const shake = it > 1 && it < 3;
+      eyeMood = it > 13 ? 'Done' : 'Ambient'; hideLeft = true; hideRight = true;
+      if (!shake && it <= 13) { forcedGaze = 0; forcedGazeY = it % 5 > 4.4 ? 0 : 6; }
+    } else if (idle === 'Gift') {
+      // Not his to open yet. A look at it, a listen, a shake; then it is put down, and he was never near it.
+      const shake = it > 2.4 && it < 6.4, away = it > 8.4;
+      hideLeft = !away; hideRight = !away;
+      eyeMood = shake ? (it % 2 > 1.4 ? 'Attention' : 'Ambient') : (away && it > 10.4 ? 'Done' : 'Ambient');
+      forcedGaze = away ? (it < 9.6 ? 8 : -8) : 0; forcedGazeY = away ? -6 : (shake ? 0 : 6);
     } else if (idle === 'Hold') { eyeMood = 'Working'; hideLeft = true; hideRight = true; }      // busy at a bench: eyes down on it, and the scene draws his hands over what he works on
     else if (idle === 'Gaze') { eyeMood = 'Ambient'; forcedGaze = 0; forcedGazeY = -6; }          // looking up and out at something
     else if (idle === 'Ponder') {
@@ -1043,27 +1089,31 @@ const Mascot = (() => {
 
   // Marks above the head.
   function Marks(g, mood, t, dy, pixel, heart, sincePat) {
+    // With a hat on, what would be over his head goes beside the hat, so that it can still be read. (Never above
+    // it: the desktop's window ends there.)
+    const hat = HatOn() && wearNow <= 0;
     if (mood === 'Attention') {
       const yellow = [255, 210, 61];
       if (pixel) {
-        Block(g, yellow, 115, -10 + dy, 10, 30);
-        Block(g, yellow, 115, 30 + dy, 10, 10);
+        const x = hat ? 20 : 115, y = hat ? 10 : -10;
+        Block(g, yellow, x, y + dy, 10, 30);
+        Block(g, yellow, x, y + 40 + dy, 10, 10);
       } else {
         const by = sin(t * 6) * 3;
-        Text(g, '!', F_UI, 40, true, yellow, 120, 6 + dy + by);
+        Text(g, '!', F_UI, 40, true, yellow, hat ? 22 : 120, (hat ? 30 : 6) + dy + by);
       }
     } else if (mood === 'Working') {
       for (let i = 0; i < 3; i++) {
         const a = Math.trunc(70 + 185 * Math.max(0, sin(t * 4 - i * 0.9)));
         const c = [255, 190, 140, a];
-        if (pixel) Block(g, c, 95 + i * 20, 20, 10, 10);
-        else Ellipse(g, c, 101 + i * 16, 10, 8, 8);
+        if (pixel) Block(g, c, (hat ? 10 : 95) + i * 20, hat ? 30 : 20, 10, 10);
+        else Ellipse(g, c, (hat ? 14 : 101) + i * 16, hat ? 18 : 10, 8, 8);
       }
     } else if (mood === 'Sleepy') {
       for (let i = 0; i < 3; i++) {
         const ph = (t * 0.35 + i / 3.0) % 1.0;
         const a = Math.trunc(sin(PI * ph) * 210);
-        Text(g, 'z', pixel ? F_MONO : F_UI, 14 + ph * 14, true, [200, 190, 230, a], 176 + ph * 30, 34 - ph * 50);
+        Text(g, 'z', pixel ? F_MONO : F_UI, 14 + ph * 14, true, [200, 190, 230, a], (hat ? 196 : 176) + ph * 30, 34 - ph * 50);
       }
     } else if (mood === 'Done' && opts.aura) {
       const sx = [30, 214, 196], sy = [40, 60, 12];
@@ -1719,6 +1769,53 @@ const Mascot = (() => {
       Block(g, dark, 70, (made ? 110 : (tick ? 100 : 110)) + dy, 30, 30);
       Block(g, dark, 140, (made ? 110 : (tick ? 110 : 100)) + dy, 30, 30);
       if (opts.ink) Block(g, InkColor, 70, (made ? 130 : (tick ? 120 : 130)) + dy, 10, 10);
+    } else if (idle === 'Write') {
+      // He writes with the claw that has the ink on it, which is his left, so it follows the words across the wet page.
+      // That is how the ink got there.
+      const line = Math.min(4, Math.trunc(it / 2.2)), part = Math.min(1, it % 2.2 / 1.9), done = it > 11, long = [68, 60, 68, 54, 32];
+      Block(g, paper, 78, 100 + dy, 84, 62); Block(g, fold, 152, 152 + dy, 10, 10);
+      for (let k = 0; k <= line; k++) {
+        const w = done || k < line ? long[k] : Math.trunc(long[k] * part / 4) * 4;
+        // Words, not a rule: a gap every so often.
+        for (let x = 0; x < w; x += 4) if ((x / 4 + k * 3) % 5 !== 4) Block(g, InkColor, 86 + x, 108 + k * 10 + dy, 4, 4);
+      }
+      Block(g, dark, 150, 118 + dy, 30, 30);
+      if (it <= 11.4) {
+        const x = 86 + (done ? 32 : Math.trunc(long[line] * part / 4) * 4), y = 108 + line * 10 + (!done && sin(it * 14) > 0 ? 0 : 2) + dy;
+        Block(g, dark, x - 24, y + 4, 30, 30); Block(g, InkColor, x - 4, y + 4, 10, 10);
+      }
+    } else if (idle === 'Globe') {
+      const shaking = it > 1 && it < 3, jolt = shaking ? (sin(it * 22) > 0 ? 10 : -10) : 0, x = 90 + jolt, y = 92 + dy;
+      const glass = [84, 118, 172], shine = [214, 230, 250], snow = [240, 244, 252], stand = [150, 100, 60];
+      Block(g, glass, x + 10, y, 40, 5); Block(g, glass, x + 5, y + 5, 50, 5); Block(g, glass, x, y + 10, 60, 30); Block(g, glass, x + 5, y + 40, 50, 5);
+      Block(g, snow, x + 5, y + 37, 50, 8);
+      // Somebody very like him lives in there.
+      Block(g, BodyColor, x + 22, y + 22, 18, 12); Block(g, BodyColor, x + 18, y + 26, 26, 4);
+      Block(g, BodyColor, x + 23, y + 34, 4, 5); Block(g, BodyColor, x + 35, y + 34, 4, 5);
+      Block(g, EyeColor, x + 25, y + 25, 3, 4); Block(g, EyeColor, x + 34, y + 25, 3, 4);
+      if (it > 1)
+        for (let k = 0; k < 18; k++) {
+          const at = (k * 37 % 18) / 18, wide = 6 + (k * 23) % 46;
+          let fx, fy;
+          if (shaking) { const j = Math.trunc(it * 11) + k; fx = 6 + (j * 29) % 46; fy = 8 + (j * 17) % 28; }                // everywhere at once
+          else { fy = 6 + at * 24 + (it - 3) * (3 + k % 4); fx = wide + sin(it * 1.6 + k) * 3; if (fy > 34) continue; }      // and down it comes
+          Block(g, snow, x + Math.trunc(fx), y + Math.trunc(fy), 3, 3);
+        }
+      Block(g, shine, x + 8, y + 10, 4, 14); Block(g, shine, x + 12, y + 7, 6, 3);
+      Block(g, stand, x + 5, y + 45, 50, 10); Block(g, [112, 72, 44], x + 5, y + 51, 50, 4);
+      Block(g, dark, x - 20, y + 25, 30, 30); Block(g, dark, x + 50, y + 25, 30, 30);
+      if (opts.ink) Block(g, InkColor, x - 20, y + 45, 10, 10);
+    } else if (idle === 'Gift') {
+      const shake = it > 2.4 && it < 6.4, away = it > 8.4, up = shake ? 20 : (it > 2.2 && it <= 2.4) || (it >= 6.4 && it < 6.6) ? 10 : 0;
+      const jolt = shake && it % 2 < 1.4 ? (sin(it * 18) > 0 ? 6 : -6) : 0;          // a shake, then listening, then another
+      const x = (away ? 190 : 90) + jolt, y = away ? 150 : 106 - up + dy, ribbon = [250, 208, 60];
+      Block(g, red, x, y, 60, 40); Block(g, [190, 52, 64], x, y + 32, 60, 8);
+      Block(g, ribbon, x + 25, y, 10, 40); Block(g, ribbon, x, y + 14, 60, 8);
+      Block(g, ribbon, x + 14, y - 10, 12, 10); Block(g, ribbon, x + 34, y - 10, 12, 10); Block(g, [214, 168, 40], x + 26, y - 6, 8, 6);
+      if (!away) {
+        Block(g, dark, x - 20, y + 10, 30, 30); Block(g, dark, x + 50, y + 10, 30, 30);
+        if (opts.ink) Block(g, InkColor, x - 20, y + 30, 10, 10);
+      }
     } else return false;
     return true;
   }
@@ -1814,7 +1911,7 @@ const Mascot = (() => {
 const LOOP = { Stretch: 3.5, Yawn: 3.5, Dance: 14, Juggle: 14, Plant: 18, Coffee: 20, Game: 26, Laptop: 15.5,
   March: 9, Think: 9, Caught: 1.4, Celebrate: 2.2, Wave: 2.4,
   Yoyo: 12, Bubbles: 14, Balloon: 16, Skip: 10, Snack: 12, Butterfly: 14, Plane: 10, Knit: 18,
-  Duck: 16, Fish: 22, Telescope: 18, Easel: 22, Cube: 14, Sweep: 12, Boat: 14,
+  Duck: 16, Fish: 22, Telescope: 18, Easel: 22, Cube: 14, Sweep: 12, Boat: 14, Write: 14, Globe: 16, Gift: 12.5,
   Tap: 2.4, Claw: 2.6, Tilt: 2.2, Sneeze: 2.0, Nod: 3.0, Hourglass: 9, Search: 6.5, Ponder: 9 };
 
 window.ClawdMascot = { Mascot, MOODS, IDLES, LOOP };

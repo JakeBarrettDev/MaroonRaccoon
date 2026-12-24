@@ -1,4 +1,4 @@
-{"version": "1.1.0",
- "url": "https://maroonraccoon.dev/downloads/clawd-reminder/clawd-reminder-1.1.0.zip",
- "sha256": "38c18b6af53c9b178193de9b1b5249eb095b0603e83710a3a948c24ab0739ff5",
- "notes": "More for Clawd to do, in a shuffled order; fidgets; a desktop Clawd for Linux (not yet run on a real Linux desktop)."}
+{"version": "1.2.0",
+ "url": "https://maroonraccoon.dev/downloads/clawd-reminder/clawd-reminder-1.2.0.zip",
+ "sha256": "54265a95beb545df3b2d25f9b453ddc3beaa2bab1733fb1e9bc31e3b88120c85",
+ "notes": "An easier set-up with a check that it works, a guide on the dashboard, winter at Clawd's house, and a desktop Clawd that uses far less of your processor."}

@@ -1849,6 +1849,10 @@ main.download-page {
   text-align: center;
 }
 
+.download-shot-wide {
+  flex-basis: 100%;
+}
+
 .download-shot img {
   width: 100%;
   height: auto;

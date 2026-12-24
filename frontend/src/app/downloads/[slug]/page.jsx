@@ -78,7 +78,7 @@ export default async function DownloadDetailPage({ params }) {
             </figure>
           )}
           {d.screenshots.map((s) => (
-            <figure key={s.src} className="download-shot">
+            <figure key={s.src} className={s.wide ? "download-shot download-shot-wide" : "download-shot"}>
               <Image
                 src={s.src}
                 alt={s.alt}

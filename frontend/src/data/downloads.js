@@ -6,9 +6,9 @@ export const downloads = [
   {
     slug: "clawd-reminder",
     title: "Clawd Reminder",
-    version: "1.1.0",
-    released: "November 2026",
-    status: "Version 1.1, tell me what breaks",
+    version: "1.2.0",
+    released: "December 2026",
+    status: "Version 1.2, tell me what breaks",
     platforms: "Windows and Linux",
     price: "Free, no sign-up",
     license: "MIT licence",
@@ -26,8 +26,8 @@ export const downloads = [
     feature: {
       animated: true,
       src: "/ClawdReminderScreenshots/PattingHead.png",
-      width: 1543,
-      height: 1783,
+      width: 967,
+      height: 1136,
       alt: "Clawd, a pixel crab, with his eyes closed and a heart above him.",
     },
 
@@ -39,25 +39,25 @@ export const downloads = [
       "It is free and it runs entirely on your own computer. It never runs Claude by itself unless you switch on a feature that says so. It does add a short note to the start of each session (see \"What it adds to a session\" below).",
     ],
 
-    // Built from the app's commit 1b41ef5, into public/downloads/clawd-reminder/.
+    // Built from the app's commit e026188, into public/downloads/clawd-reminder/.
     // The app's own updater reads version.json in that folder and downloads the zip,
     // so three things must always agree: the zip file, the sha256 here, and the
     // sha256 in version.json. Put a new zip up before version.json points at it.
     files: [
       {
         label: "Download the zip",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.1.0.zip",
-        name: "clawd-reminder-1.1.0.zip",
-        size: "663 KB",
-        sha256: "38c18b6af53c9b178193de9b1b5249eb095b0603e83710a3a948c24ab0739ff5",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.2.0.zip",
+        name: "clawd-reminder-1.2.0.zip",
+        size: "709 KB",
+        sha256: "54265a95beb545df3b2d25f9b453ddc3beaa2bab1733fb1e9bc31e3b88120c85",
         note: "Windows and Linux",
       },
       {
         label: "Download the tar.gz",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.1.0.tar.gz",
-        name: "clawd-reminder-1.1.0.tar.gz",
-        size: "646 KB",
-        sha256: "1d803af683dd2ea16321eb9b7510aa80f9ccec7b2e61a68825c734ef6fa7bf27",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.2.0.tar.gz",
+        name: "clawd-reminder-1.2.0.tar.gz",
+        size: "690 KB",
+        sha256: "c16c2ba9b40d5c2a6abb2b6d8258c428bb1fdf264dee83038f9b11712fb13b19",
         note: "The same files, for Linux if you prefer",
       },
     ],
@@ -67,8 +67,8 @@ export const downloads = [
     screenshots: [
       {
         src: "/ClawdReminderScreenshots/PattingHead.png",
-        width: 1543,
-        height: 1783,
+        width: 967,
+        height: 1136,
         alt: "Clawd on the dashboard with his eyes closed and a heart above him, under the name of a finished session.",
         caption: "Clawd on the dashboard, being patted for a finished session.",
       },
@@ -80,6 +80,14 @@ export const downloads = [
         alt: "A small Clawd sitting on the Windows desktop, with a tick and an hourglass beside him.",
         caption: "Clawd on the Windows desktop: one session finished, one still working.",
       },
+      {
+        src: "/ClawdReminderScreenshots/house.png",
+        wide: true,
+        width: 1280,
+        height: 720,
+        alt: "A pixel-art house at night with snow on the roof and a lit tree on the terrace. Clawd, in a red hat, sits on the sofa beside a sleeping cat; two made-up sessions are listed underneath.",
+        caption: "His house in December, for a spare screen or a screen saver. The projects are made up.",
+      },
     ],
 
     whatYouGet: [
@@ -88,10 +96,12 @@ export const downloads = [
       { name: "Clawd in a terminal", text: "the same crab and two or three lines of status, for a spare terminal tab." },
       { name: "Clawd on the desktop (Windows and Linux)", text: "a small transparent Clawd that sits on your desktop and reacts as sessions work, finish or need you." },
       { name: "A Clawd with things to do", text: "When it is quiet he potters: coffee (tea after 5 PM), a book, a guitar, knitting, a yo-yo, fishing, painting, a puzzle cube, explaining something to a rubber duck, and more, in a shuffled order so the same few do not keep coming round. Between them he fidgets. While a session works he acts out what it is doing. Two minutes after a session finishes, the green glow goes on saying \"done\" and he goes back to pottering." },
+      { name: "A house, for a screen you are not using", text: "\"Scene view\" in the dashboard's Settings (and the screen saver on Windows) shows where he lives. In winter there is snow on the roof, and in December a tree with a parcel for each project you worked on that month." },
+      { name: "A guide", text: "\"Guide\" at the top of the dashboard says what every face, colour and list means." },
     ],
 
     requirements: [
-      "Python 3.9 or newer. Nothing else is installed: the hub, the hooks and the terminal Clawd use only Python's standard library.",
+      "Python 3.9 or newer (on Windows, from python.org; set-up offers to open the page if it is missing). Nothing else is installed: the hub, the hooks and the terminal Clawd use only Python's standard library.",
       "Claude Code.",
       "Windows or Linux. (macOS probably works for everything except the desktop Clawd, and has not been tried.)",
     ],
@@ -100,20 +110,20 @@ export const downloads = [
     setup: [
       {
         title: "Unpack it",
-        text: "Unpack the download on the computer where you use Claude Code. You get a folder called ClawdReminder. Keep it somewhere it can stay.",
+        text: "Unpack the download on the computer where you use Claude Code. You get a folder called ClawdReminder. Keep it somewhere it can stay. On Windows: right-click the zip and choose Extract All.",
       },
       {
         title: "Run the set-up",
         lines: [
-          { name: "Windows", text: "double-click \"Set up Clawd Reminder.cmd\" in that folder." },
+          { name: "Windows", text: "double-click \"Set up Clawd Reminder.cmd\" in that folder. Windows may warn that the file came from the internet; it is a short text file, and you can read it in Notepad first." },
           { name: "Linux", text: "run ./setup.sh in that folder." },
         ],
         after:
-          "It is five short steps: connect Claude Code, start the hub, start it at login, put Clawd on the desktop, and open the dashboard. Each step says what it will change before it changes it, and you can say no to any of them.",
+          "It is seven short steps: connect Claude Code, pick any extras, start the hub, start it at login, put Clawd on the desktop, see that it all works, and open the dashboard. Each step says what it will change before it changes it, and you can say no to any of them.",
       },
       {
         title: "Start a new Claude Code session",
-        text: "It appears on the dashboard within a second or two, and the page introduces Clawd the first time you open it.",
+        text: "The page introduces Clawd the first time you open it, lets you choose how he looks, and waits with you for that first session. It says so within a second or two.",
       },
     ],
     setupNote:
@@ -121,6 +131,12 @@ export const downloads = [
     setupNoteCode: "python tools/setup_wizard.py --dry-run",
 
     optional: [
+      {
+        title: "Extras, and when something seems wrong",
+        code: "python tools/setup_wizard.py --extras\npython tools/setup_wizard.py --check",
+        after:
+          "Set-up can be run again at any time, and is safe to. The first line goes straight to the extras: questions, the weather, a phone, a morning line and the Inkwell. The second looks at each part and says what to do about anything that is wrong.",
+      },
       {
         title: "By hand, if you prefer",
         code: "python tools/install.py\npython bridge/bridge.py",
@@ -152,27 +168,27 @@ export const downloads = [
       {
         title: "Clawd on the desktop (Windows)",
         code: "avatar\\build.cmd\navatar\\build\\ClawdReminder.exe",
-        after: "The first line builds him with the C# compiler that comes with Windows. Right-click him for his menu.",
+        after: "The first line builds him with the C# compiler that comes with Windows. Right-click him for his menu. Built again while he is running, he notices and comes back as the new one. If he sees a music player open, he asks once whether he may listen along, and puts his headphones on if you say yes. \"What it records\" says what he looks at to know.",
       },
     ],
     optionalNote:
-      "The optional extras (a phone view, a usage pacer, the weather and more, all switched off) are covered in EXTRAS.md inside the download.",
+      "The optional extras (a phone view, a usage pacer, the weather and more, all switched off) are covered in full in EXTRAS.md inside the download.",
 
     // Taken from the README's "What it records, and where". Keep it word for word:
     // when the README changes, copy the section again rather than editing this.
     records: {
-      lead: "Nothing is sent anywhere unless you ask: the one thing that reaches out is Check for updates, when you press it. Everything below is a plain file on your own computer, and deleting it does no harm.",
+      lead: "Nothing is sent anywhere unless you ask. Two buttons reach out, when you press them: Check for updates asks maroonraccoon.dev for one small file, and Radio plays YouTube in its own player, which YouTube sees like any other visit. The weather is an extra: switched on, it asks open-meteo.com once an hour, and set-up looks up the town you type there. Everything below is a plain file on your own computer, and deleting it does no harm.",
       groups: [
         {
           heading: "In the data folder, inside the ClawdReminder folder (made the first time the hub runs):",
           items: [
             { name: "sessions.json", text: "your sessions. For each: its project folder's name, the name the session goes by in Claude Code, which computer it is on, whether it is working, waiting or finished, Claude Code's own notice if there is one (\"Claude needs your permission to use Bash\"), and a few words on what it is doing: the name of a file being edited, or a command's own description (its first few words if it has none)." },
             { name: "recap.json", text: "a log of the last 48 hours: the time, the project and the kind of each step (a prompt was sent, a file was edited, a command was run, a turn finished), with the same few words. It also holds where each session's transcript file is on this computer: the path, not the contents." },
-            { name: "keepsakes.json", text: "what builds up over time. Notes that sessions leave (where a project stands, what was not checked, build-log lines, things worth knowing, corrections); your \"For later\" jar; your answers to the questions Clawd asks; how many times you have patted him; for each project, when it was first and last worked on, and which computer it was last on with its git branch and how many files were not committed and commits not pushed." },
+            { name: "keepsakes.json", text: "what builds up over time. Notes that sessions leave (where a project stands, what was not checked, build-log lines, things worth knowing, corrections, headlines); your \"For later\" jar; your answers to the questions Clawd asks; how many times you have patted him; for each project, when it was first and last worked on, and which computer it was last on with its git branch and how many files were not committed and commits not pushed." },
             { name: "appreciation-log.jsonl and pending.json", text: "each pat: when, and which session it was for. pending.json holds a pat until that session has been told (see \"What it adds to a session\")." },
             { name: "suggestions.json", text: "ideas that sessions recorded for you, until you act on or dismiss them." },
             { name: "previous-version", text: "the program files the last update replaced, so they can be put back." },
-            { name: "prefs.json", text: "Clawd's art style, and whether costumes, the glow and the ink spot are on." },
+            { name: "prefs.json", text: "Clawd's art style, and whether costumes, decorations, the glow and the ink spot are on." },
           ],
         },
         {
@@ -181,6 +197,8 @@ export const downloads = [
             { name: "token.txt", text: "the key other devices must present (phone and other screens)." },
             { name: "usage.json and statusline-last.json", text: "your plan's usage percentages and reset times (usage pacer)." },
             { text: "Written recaps are kept in recap.json." },
+            { name: "inkwell", text: "what sessions wrote in the Inkwell, one file for each entry." },
+            { name: "config.json, in the ClawdReminder folder rather than in data", text: "which extras are on, and their settings (for the weather, your place rounded to about 10 km)." },
           ],
         },
         {
@@ -192,12 +210,14 @@ export const downloads = [
         {
           heading: "Elsewhere:",
           items: [
-            { text: "The desktop Clawd keeps his own choices (where he sits, his size, his menu settings) in %APPDATA%\\ClawdReminder." },
+            { text: "The desktop Clawd keeps his own choices (where he sits, his size, his menu settings) in %APPDATA%\\ClawdReminder on Windows. On Linux he keeps where he sits and his size in data/desktop-clawd.json (with an empty desktop-clawd.json.lock beside it, so only one of him runs)." },
+            { text: "Set-up adds up to two small files so things start at login: in your Startup folder on Windows, and in ~/.config/systemd/user and ~/.config/autostart on Linux. --undo removes them." },
             { text: "The dashboard keeps that screen's choices (text size, colours, sound on or off) in your browser." },
           ],
         },
       ],
       after: [
+        "The desktop Clawd on Windows looks every five seconds at which programs are running and at the titles of open windows, only to notice a music player and whether Claude Code is the window in front. None of it is written down, and none of it leaves the computer.",
         "Your prompts and Claude's replies are not recorded. The one exception is the written recap, which is off unless you switch it on: it reads short excerpts of this computer's own session transcripts to write its summary.",
         "By default the hub answers only this computer. Letting a phone or another computer at home see it is a setting (\"lan\": true in config.json), and those devices must present a key.",
       ],
@@ -205,7 +225,7 @@ export const downloads = [
 
     // Taken from the README's "What it adds to a session" and "What runs Claude".
     addsToSession: [
-      "When a session starts, the hook adds a note of about 300 words to it. The note tells Claude that it may leave a line on where the project stands, what it did not check, and ideas worth your attention, and how to do so. That is where \"Where things stand\" and \"Not checked\" on the dashboard come from. If the project has earlier notes, the newest are added too, so the session knows where things were left.",
+      "When a session starts, the hook adds a note of about 200 words to it. The note tells Claude that it may leave a line on where the project stands, what it did not check, and ideas worth your attention, and how to do so. That is where \"Where things stand\" and \"Not checked\" on the dashboard come from. If the project has earlier notes, the newest are added too, so the session knows where things were left; the whole is kept under 10,000 characters, which is the most Claude Code passes on. A session you resume gets a line or two instead.",
       "When you pat Clawd for a session, that session is told so with its next prompt, in one line.",
       "Those notes are part of the session's context, so they cost a little of your usage. To switch the start-of-session note off, put \"notes\": false, \"suggestions\": false, \"primer\": false in config.json and restart the hub. The dashboard still shows your sessions; those two lists stay empty.",
       "Nothing runs Claude by default. One feature does, if you switch it on: a written recap of the last few hours. It says so beside its button.",
@@ -214,11 +234,12 @@ export const downloads = [
     // From the README's "What is not done", in the first person.
     notDone: [
       "The optional extras have not been set up from scratch on anyone else's computer.",
-      "It has run on my Windows PC and on one Linux server (the hub, the hooks with hand-made events, and the tests). Not yet tried: a fresh Windows PC, a real Claude Code session on Linux, macOS.",
+      "It has run on my Windows PC, and on Linux without a desktop (the hub, the hooks with hand-made events, and the tests). Not yet tried: a real Claude Code session on Linux, macOS.",
       "The switches in the dashboard's Settings have not all been clicked since the layout changed.",
-      "The set-up steps have each been tried, but never all together on a computer that has never had this installed.",
+      "Set-up has been run from start to finish, and taken out again, in a clean Linux container and on a Windows PC under an empty profile. Nobody but me has yet done it on a computer of their own.",
+      "New in 1.2: the page set-up offers when Python is missing has not been seen on a PC without Python, and the New Year fireworks have only been seen with the date set by hand.",
       "The Linux desktop Clawd (new in 1.1) has not been run on a real Linux desktop; see its section above.",
-      "New in 1.1, the fidgets, the seven newest things to do and the second takes while working are drawn in the Pixel style only (the default). They have been checked as still pictures, and the order he does things in by a simulated twenty minutes; nobody has yet watched them all in motion. The terminal Clawd has none of them.",
+      "The fidgets, the newest things to do and the second takes while working are drawn in the Pixel style only (the default). They have been checked as still pictures, and the order he does things in by a simulated twenty minutes; nobody has yet watched them all in motion. The terminal Clawd has none of them.",
     ],
 
     // From the README's "Update it".
@@ -227,8 +248,9 @@ export const downloads = [
       before: "To update, in the ClawdReminder folder:",
       code: "python tools/update.py",
       after: [
-        "It says what is new and asks before changing anything. It downloads the release over HTTPS, checks it against its published checksum, and replaces the program's files. Your notes and settings (data, config.json) are not touched, and the files it replaced are kept in data/previous-version. Afterwards, restart the hub; on Windows, run avatar\\build.cmd again for the desktop Clawd.",
-        "Or do it by hand: download the new zip and unzip it over the folder.",
+        "It says what is new and asks before changing anything. It downloads the release over HTTPS, checks it against its published checksum, and replaces the program's files. Your notes and settings (data, config.json) are not touched, and the files it replaced are kept in data/previous-version. Then it offers to restart the hub, and on Windows to build the desktop Clawd again.",
+        "Or do it by hand: download the new zip, unzip it, copy what is inside its ClawdReminder folder over the one you have, and run python tools/hub.py restart (and avatar\\build.cmd on Windows).",
+        "Coming from 1.1 or 1.0, the old version cannot restart the hub for you: after updating, log out and in once.",
       ],
     },
 
