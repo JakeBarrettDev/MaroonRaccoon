@@ -472,7 +472,7 @@ a {
 .packet-wake {
   position: absolute;
   z-index: 3;
-  bottom: calc(var(--ground) * -0.6 + 0.5rem);
+  bottom: calc(var(--ground) * -0.42 + 0.5rem);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
