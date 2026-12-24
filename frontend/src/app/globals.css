@@ -500,7 +500,7 @@ button.packet-wake {
 
   .stage {
     width: min(82vw, 420px);
-    margin-bottom: calc(var(--ground) * 0.6);
+    margin-bottom: calc(var(--ground) * 0.42);
   }
 }
 

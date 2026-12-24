@@ -87,7 +87,7 @@ export default function PacketHero() {
 
       {showScene && (
         <SceneBoundary onError={handleError}>
-          <PacketScene onReady={handleReady} />
+          <PacketScene onReady={handleReady} onError={handleError} />
         </SceneBoundary>
       )}
 

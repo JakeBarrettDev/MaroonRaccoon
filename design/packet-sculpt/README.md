@@ -1,0 +1,22 @@
+# Packet, sculpted from code
+
+`frontend/public/models/packet.glb` is made here. There is no Blender file and no
+texture: `sculpt.py` describes every part of him as a formula, and the website's
+shaders colour him in.
+
+- **His shape and skeleton:** `sculpt.py` (needs Python with `numpy`)
+- **Shrinking the file for the web:** `compress.mjs` (the packages it needs are listed at the top)
+- **His colours, fur, eyes and mouth:** `frontend/src/components/packet/materials.js`
+- **How he moves and his tricks:** `frontend/src/components/packet/Packet.js`
+- **Lighting, camera and speed control:** `frontend/src/components/PacketScene.jsx`
+
+To rebuild him:
+
+    python sculpt.py raw.glb
+    node compress.mjs raw.glb ../../frontend/public/models/packet.glb
+
+The markings in `materials.js` are placed by position, so if you move his eyes or
+muzzle in `sculpt.py`, move the matching numbers there too.
+
+`../packet-pipeline` and `../packet-faces` belong to the earlier Meshy model. Do not
+run that pipeline: it writes to the same `packet.glb` and would replace this one.
