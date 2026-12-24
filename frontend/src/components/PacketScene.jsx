@@ -162,7 +162,9 @@ export default function PacketScene({ onReady, onError }) {
     const onOver = (event) => {
       if (packet) packet.excited = Boolean(event.target.closest?.(".cta-button"));
     };
+    const onScroll = () => packet?.stir();
     const onClick = () => packet?.perform();
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
@@ -193,6 +195,7 @@ export default function PacketScene({ onReady, onError }) {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       document.removeEventListener("pointerover", onOver);
+      window.removeEventListener("scroll", onScroll);
       wrap.removeEventListener("click", onClick);
       packet?.dispose();
       shadow.geometry.dispose();

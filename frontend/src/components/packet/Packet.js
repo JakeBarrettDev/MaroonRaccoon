@@ -33,7 +33,14 @@ class Spring {
   }
 }
 
-const ARM = ["armX", "armY", "armZ", "foreX", "foreZ", "handZ", "reach"];
+const ARM = ["armX", "armY", "armZ", "foreX", "foreZ", "handZ", "reach", "twist", "curl"];
+// Which way his left hand points at rest; twisting about it turns the palm.
+const HAND_AXIS = new THREE.Vector3(0.23, -0.24, 0.04).normalize();
+const Z = new THREE.Vector3(0, 0, 1);
+const LASH = new THREE.Color("#0d0304");
+const LASH_SHUT = new THREE.Color("#b98a72");
+const turn = new THREE.Quaternion();
+const axis = new THREE.Vector3();
 const SHELLS = { face: 20, tail: 20, legs: 8, hands: 8 };
 
 export class Packet {
@@ -61,6 +68,9 @@ export class Packet {
     this.blinkAt = 2;
     this.earAt = 3;
     this.glance = { at: 7, until: 0, x: 0, y: 0 };
+    this.dart = { x: 0, y: 0 };
+    this.dartAt = 1;
+    this.shuffleAt = 6;
     this.excited = false;
     this.y = 0;
     this.vy = 0;
@@ -97,7 +107,7 @@ export class Packet {
         fur.receiveShadow = true;
         mesh.parent.add(fur);
         this.shells.push(fur);
-      } else if (mesh.name === "hoodie") mesh.material = clothMaterial("#8d0a10", true);
+      } else if (mesh.name === "hoodie") mesh.material = clothMaterial("#860a12", true);
       else if (mesh.name === "shirt") mesh.material = clothMaterial("#efe6d8");
       else if (mesh.name === "strings") mesh.material = clothMaterial("#fbf6ee");
       else if (mesh.name === "nose") {
@@ -111,14 +121,16 @@ export class Packet {
     // Upper lid and lower lid: caps a hair larger than the eye that swing over it.
     const lid = new THREE.SphereGeometry(0.216, 40, 18, 0, TAU, 0, Math.PI / 2);
     const eye = eyeMaterial(this.gaze);
-    const skin = new THREE.MeshStandardMaterial({ color: "#4b211b", roughness: 1, side: THREE.DoubleSide });
+    const skin = clothMaterial("#381713");
+    skin.side = THREE.DoubleSide;
+    skin.sheen = 0.15;
     // The dark line along the edge of the upper lid; it is what you see when he shuts his eyes.
     const lash = new THREE.TorusGeometry(0.214, 0.0135, 10, 48);
-    const ink = new THREE.MeshStandardMaterial({ color: "#0d0304", roughness: 0.8 });
+    const ink = this.ink = new THREE.MeshStandardMaterial({ color: "#0d0304", roughness: 0.8 });
     this.eyes = [1, -1].map((side) => {
       const g = new THREE.Group();
       g.position.set(0.292 * side, 1.775 - this.restWorldY("head"), 0.455);
-      g.scale.set(0.96, 1.1, 1);
+      g.scale.set(0.85, 0.97, 0.96);
       const upper = new THREE.Mesh(lid, skin);
       const lower = new THREE.Mesh(lid, skin);
       const line = new THREE.Mesh(lash, ink);
@@ -144,7 +156,7 @@ export class Packet {
       yaw: new Spring(1.5, 0.62), pitch: new Spring(1.5, 0.7), roll: new Spring(1.3, 0.55),
       chestYaw: new Spring(1.0, 0.7), lean: new Spring(1.2, 0.6), sway: new Spring(0.8, 0.8),
       squash: new Spring(3.2, 0.32), spin: new Spring(2, 1),
-      lidTop: new Spring(9, 1), lidLow: new Spring(7, 1), open: new Spring(6, 0.6), smile: new Spring(3, 0.8, 0.6), pupil: new Spring(3, 0.7, 0.36),
+      lidTop: new Spring(9, 1), lidLow: new Spring(7, 1), lidTilt: new Spring(4, 0.8, 0.08), open: new Spring(6, 0.6), smile: new Spring(3, 0.8, 0.6), pupil: new Spring(3, 0.7, 0.36),
       earL: new Spring(3.4, 0.28), earR: new Spring(3.1, 0.28), earTilt: new Spring(2.4, 0.5),
       tuft: new Spring(3.6, 0.22), strL: new Spring(1.9, 0.16), strR: new Spring(2.1, 0.16), strZ: new Spring(2.0, 0.18),
       wag: new Spring(1.2, 0.8),
@@ -165,11 +177,16 @@ export class Packet {
   /** Pointer in units of half a screen away from his face. */
   look(x, y) {
     const p = this.pointer;
-    if (this.t - p.seen > 25 && p.seen > 0) this.startle = this.t + 0.7;
+    if (this.t - p.seen > 92) this.startle = this.t + 0.7;
     p.speed = Math.min(6, p.speed + Math.hypot(x - p.x, y - p.y) * 1.2);
     p.x = clamp(x, -1.3, 1.3);
     p.y = clamp(y, -1.3, 1.3);
     p.seen = this.t;
+  }
+
+  /** Something happened on the page (a scroll, say): not worth looking at, but no time to nod off. */
+  stir() {
+    this.pointer.seen = Math.max(this.pointer.seen, this.t - 3);
   }
 
   perform(name) {
@@ -203,14 +220,14 @@ export class Packet {
     const t = (this.t += dt);
     p.speed *= Math.exp(-dt * 2.2);
     const idle = t - p.seen;
-    const sleepy = smooth(28, 34, idle);
+    const sleepy = smooth(90, 97, idle);
 
     // What this moment asks of him; a trick can override any of it.
     const want = {
       x: p.x, y: p.y, roll: 0, lean: 0, bodyYaw: 0, sway: Math.sin(t * 0.72) * 0.6,
-      armXL: 0, armYL: 0, reachL: 0, armZL: -0.42, foreXL: -0.18, foreZL: -0.12, handZL: 0,
-      armXR: 0, armYR: 0, reachR: 0, armZR: 0.42, foreXR: -0.18, foreZR: 0.12, handZR: 0,
-      lid: 0.06, low: 0, open: 0, smile: 0.65, pupil: 0.45, ears: 0, wag: 0.35 + Math.min(p.speed, 3) * 0.22, spin: 0,
+      armXL: 0, armYL: 0, reachL: 0, twistL: 0, curlL: 0.28, armZL: -0.42, foreXL: -0.18, foreZL: -0.12, handZL: 0,
+      armXR: 0, armYR: 0, reachR: 0, twistR: 0, curlR: 0.28, armZR: 0.42, foreXR: -0.18, foreZR: 0.12, handZR: 0,
+      lid: 0, tilt: 0.08, low: 0, open: 0, smile: 0.65, pupil: 0.54, ears: 0, wag: 0.35 + Math.min(p.speed, 3) * 0.22, spin: 0,
     };
 
     // Left alone, he looks about; left longer, he nods off.
@@ -230,17 +247,18 @@ export class Packet {
     if (sleepy > 0) {
       want.x *= 1 - sleepy;
       want.y = 0.75 * sleepy + 0.06 * Math.sin(t * 1.4);
-      want.lid = 0.06 + sleepy * 0.95;
+      want.lid = sleepy;
+      want.tilt = 0.08 - 0.2 * sleepy;
       want.low = 0.52 * sleepy;
       want.ears = -0.5 * sleepy;
       want.smile = 0.35;
       want.wag = 0.1;
     }
     if (t < (this.startle ?? 0)) {
-      Object.assign(want, { lid: -0.25, open: 0.55, ears: 0.8, pupil: 0.24, smile: 0.1 });
+      Object.assign(want, { lid: -0.25, tilt: -0.1, open: 0.55, ears: 0.8, pupil: 0.30, smile: 0.1 });
     } else if (this.excited) {
       // Someone is hovering over "Get a quote".
-      Object.assign(want, { ears: 0.7, open: 0.5, smile: 1, pupil: 0.44, wag: 1.5, lean: 0.09, low: 0.22,
+      Object.assign(want, { ears: 0.7, open: 0.5, smile: 1, pupil: 0.62, curlL: 0, curlR: 0, wag: 1.5, lean: 0.09, low: 0.22,
         armXL: -0.55, armXR: -0.55, foreXL: -1.25, foreXR: -1.25, armZL: -0.5, armZR: 0.5 });
     }
 
@@ -249,6 +267,16 @@ export class Packet {
       const tt = t - at;
       if (tt > TRICKS[name].time) this.trick = null;
       else TRICKS[name].play(this, tt, want);
+    }
+
+    // Eyes are never perfectly still, and nor are feet.
+    if (t > this.dartAt) {
+      this.dart = { x: between(-0.10, 0.10), y: between(-0.06, 0.06) };
+      this.dartAt = t + between(0.5, 1.9);
+    }
+    if (t > this.shuffleAt && !this.trick && !sleepy) {
+      this.shuffle = { at: t, side: Math.random() < 0.5 ? "L" : "R" };
+      this.shuffleAt = t + between(5, 11);
     }
 
     // Blinks, sometimes twice.
@@ -283,8 +311,8 @@ export class Packet {
     const air = this.y > 0.02 ? 1 : 0;
 
     // Eyes lead, the head follows, the shoulders come last.
-    s.eyeX.to(clamp(want.x * 0.42, -0.40, 0.40), dt);
-    s.eyeY.to(clamp(want.y * 0.36, -0.28, 0.28), dt);
+    s.eyeX.to(clamp(want.x * 0.42 + this.dart.x * (1 - sleepy), -0.42, 0.42), dt);
+    s.eyeY.to(clamp(want.y * 0.36 + this.dart.y * (1 - sleepy), -0.30, 0.30), dt);
     const v0 = s.yaw.v;
     s.yaw.to(want.x * 0.62, dt);
     s.pitch.to(want.y * 0.30, dt);
@@ -296,6 +324,7 @@ export class Packet {
     this.spin = want.spin;
 
     s.lidTop.to(shut ? 1.08 : want.lid, dt);
+    s.lidTilt.to(want.tilt, dt);
     s.lidLow.to(shut ? 0.52 : want.low, dt);
     s.open.to(want.open, dt);
     s.smile.to(want.smile, dt);
@@ -346,7 +375,8 @@ export class Packet {
     b.head.rotation.set(s.pitch.x - s.lean.x * 0.8 + breath * 0.008, s.yaw.x - s.chestYaw.x * 0.5, s.roll.x + sway * 0.03, "YXZ");
     // Feet stay planted while the hips move over them.
     for (const [side, k] of [["L", 1], ["R", -1]]) {
-      const tuck = smooth(0.05, 0.6, this.y) * 0.55;
+      const step = this.shuffle?.side === side ? hump(0, 0.16, 0.2, 0.42, t - this.shuffle.at) : 0;
+      const tuck = smooth(0.05, 0.6, this.y) * 0.55 + step * 0.34;
       b[`leg${side}`].rotation.set(-s.lean.x * 0.4 - tuck, -s.chestYaw.x * 0.25, -sway * 0.075);
       b[`shin${side}`].rotation.x = tuck * 1.5;
       b[`foot${side}`].rotation.set(-tuck * 0.4, 0, sway * 0.05);
@@ -356,7 +386,10 @@ export class Packet {
       const reach = 1 + s[`reach${side}`].x;
       b[`fore${side}`].position.copy(rest[`fore${side}`]).multiplyScalar(reach);
       b[`hand${side}`].position.copy(rest[`hand${side}`]).multiplyScalar(reach);
-      b[`hand${side}`].rotation.set(0, 0, s[`handZ${side}`].x);
+      axis.copy(HAND_AXIS).setX(HAND_AXIS.x * k);
+      b[`hand${side}`].quaternion.setFromAxisAngle(Z, s[`handZ${side}`].x).multiply(turn.setFromAxisAngle(axis, -k * s[`twist${side}`].x));
+      b[`fing${side}`].rotation.z = -k * s[`curl${side}`].x;
+      b[`shoulder${side}`].quaternion.identity().slerp(b[`arm${side}`].quaternion, 0.5);
       const ear = s[`ear${side}`];
       b[`ear${side}`].rotation.set(-s.earTilt.x * 0.10, 0, ear.x * 0.14 + k * (0.05 - s.earTilt.x * 0.30));
     }
@@ -371,10 +404,14 @@ export class Packet {
     this.tailDrag.uDrag.value.set(0, clamp(-this.vy * 0.25, -0.9, 0.9), 0);
     this.gaze.uGaze.value.set(s.eyeX.x, -s.eyeY.x, 1).normalize();
     this.gaze.uPupil.value = s.pupil.x;
+    // Shut lids sink back a little, and their edge lightens so the closed line shows in the mask.
+    const closed = smooth(0.55, 0.95, s.lidTop.x);
+    this.ink.color.copy(LASH).lerp(LASH_SHUT, closed);
     for (const e of this.eyes) {
+      e.g.scale.z = 0.96 - 0.16 * closed;
       // 0 = tucked away above, 1 = closed
       e.upper.rotation.x = -0.77 + clamp(s.lidTop.x, -0.4, 1.1) * 1.12;
-      e.upper.rotation.z = -0.13 * e.side;
+      e.upper.rotation.z = s.lidTilt.x * e.side;
       e.lower.rotation.x = Math.PI + 0.78 - s.lidLow.x * 0.9;
     }
   }
@@ -394,10 +431,14 @@ const TRICKS = {
   wave: {
     time: 2.7,
     play(_, t, w) {
-      const up = hump(0, 0.3, 2.2, 2.6, t);
-      w.armZR = 0.42 - 1.38 * up;
+      const dip = hump(0, 0.1, 0.12, 0.24, t); // a small dip first, so the lift has somewhere to come from
+      const up = hump(0.12, 0.42, 2.2, 2.6, t);
+      w.armZR = 0.42 - 1.44 * up + 0.35 * dip;
+      w.lean = 0.12 * dip - 0.03 * up;
+      w.twistR = 1.35 * up;
+      w.curlR = 0.28 - up * (0.34 + Math.sin(t * 12.5 - 1.4) * 0.16);
       w.armYR = 0.55 * up;
-      w.reachR = 0.34 * up;
+      w.reachR = 0.42 * up;
       w.foreZR = 0.12 + (-0.72 + Math.sin(t * 12.5) * 0.45) * up;
       w.handZR = Math.sin(t * 12.5 - 0.7) * 0.3 * up;
       w.roll = -0.13 * up;
@@ -437,7 +478,9 @@ const TRICKS = {
       w.y = w.y * (1 - on) + (0.15 - bite * 0.45) * on;
       w.open = 1.1 * bite;
       w.smile = 0.95;
-      w.lid = 0.06 + 0.26 * on;
+      w.lid = 0.12 * on;
+      w.tilt = 0.08 + 0.30 * on;
+      w.curlL = w.curlR = 0.28 + 0.5 * on; // claws
       w.low = 0.2 * on;
       w.ears = -0.25 * on;
       w.armXL = w.armXR = -0.85 * on;
