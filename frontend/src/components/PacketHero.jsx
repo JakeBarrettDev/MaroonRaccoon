@@ -1,7 +1,6 @@
 "use client";
 import { Component, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import LogoMedallion from "./LogoMedallion";
 
 // three.js only loads for visitors who actually get Packet.
 const PacketScene = dynamic(() => import("./PacketScene"), { ssr: false });
@@ -74,14 +73,23 @@ export default function PacketHero() {
   const showScene = mode === "loading" || mode === "ready";
 
   return (
-    <div className={`packet-hero${mode === "ready" ? " is-packet" : ""}`}>
-      <LogoMedallion label={mode === "ready" ? "Packet, the Maroon Raccoon mascot" : undefined}>
-        {showScene && (
-          <SceneBoundary onError={handleError}>
-            <PacketScene onReady={handleReady} />
-          </SceneBoundary>
-        )}
-      </LogoMedallion>
+    <div className={mode === "ready" ? "stage is-packet" : "stage"}>
+      <div className="moon" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise */}
+      <img
+        src="/brand/raccoon.svg"
+        alt={mode === "ready" ? "Packet, the Maroon Raccoon mascot, standing in front of the moon" : "The Maroon Raccoon logo: a raccoon leaping over a hill"}
+        width={666}
+        height={426}
+        className="stage-raccoon"
+        fetchPriority="high"
+      />
+
+      {showScene && (
+        <SceneBoundary onError={handleError}>
+          <PacketScene onReady={handleReady} />
+        </SceneBoundary>
+      )}
 
       {eligibility === "offer" && (mode === "logo" || mode === "loading") && (
         <button
@@ -93,9 +101,9 @@ export default function PacketHero() {
           {mode === "loading" ? "Waking Packet…" : "Meet Packet"}
         </button>
       )}
-      {/* Takes the button's place so the page doesn't jump once he appears. */}
+      {/* Takes the button's place once he appears. */}
       {eligibility === "offer" && mode === "ready" && (
-        <p className="packet-hint">Tap Packet for a trick</p>
+        <p className="packet-wake">Tap Packet for a trick</p>
       )}
     </div>
   );

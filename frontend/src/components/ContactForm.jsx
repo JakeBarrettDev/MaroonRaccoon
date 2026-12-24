@@ -30,7 +30,7 @@ export default function ContactForm() {
     message: ""
   });
 
-  // Formspree hook (replace with your form hashid)
+  // Formspree hook
   const [state, handleSubmit] = useForm("xgvggoza");
 
   const handleChange = (e) => {
@@ -44,36 +44,30 @@ export default function ContactForm() {
     }));
   };
 
-  // If successful, show a nice confirmation state
   if (state.succeeded) {
     return (
-      <main style={{ padding: "6rem 2rem", maxWidth: "700px", margin: "0 auto", textAlign: "center" }}>
-        <span className="eyebrow">Message sent</span>
-        <h1>
-          Thanks — talk <span className="accent">soon.</span>
-        </h1>
-        <p style={{ fontSize: "1.15rem", color: "var(--text-muted)" }}>
-          Your message is in my inbox and I&apos;ll get back to you shortly.
-        </p>
+      <main className="wrap contact">
+        <div className="contact-intro" role="status">
+          <h1>Message sent.</h1>
+          <p className="lede">
+            It&apos;s in my inbox. I usually reply within a day, with a few
+            questions about what you need.
+          </p>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="contact-page">
-      <div className="contact-main">
-      <span className="eyebrow">Contact</span>
-      <h1>
-        Let&apos;s build <span className="accent">something.</span>
-      </h1>
-      <p style={{ fontSize: "1.15rem", marginBottom: "2.5rem", color: "var(--text-muted)" }}>
-        Tell me about your project — you say the word, and I&apos;ll get to coding.
-      </p>
+    <main className="wrap contact">
+      <div className="contact-intro">
+        <h1>Let&apos;s build something.</h1>
+        <p className="lede">
+          Tell me about your project. You say the word, and I&apos;ll get to coding.
+        </p>
+      </div>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
-      >
+      <form onSubmit={handleSubmit} className="contact-form on-bone">
         {/* Optional: Honeypot anti-spam field */}
         <input
           type="text"
@@ -86,7 +80,7 @@ export default function ContactForm() {
         <input type="hidden" name="_subject" value={`Maroon Raccoon: ${formData.subject || "New message"}`} />
 
         <div className="form-field">
-          <label htmlFor="name">Name *</label>
+          <label htmlFor="name">Name (required)</label>
           <input
             type="text"
             id="name"
@@ -96,11 +90,11 @@ export default function ContactForm() {
             value={formData.name}
             onChange={handleChange}
           />
-          <ValidationError prefix="Name" field="name" errors={state.errors} />
+          <ValidationError prefix="Name" field="name" errors={state.errors} className="form-error" />
         </div>
 
         <div className="form-field">
-          <label htmlFor="email">Email *</label>
+          <label htmlFor="email">Email (required)</label>
           <input
             type="email"
             id="email"
@@ -110,7 +104,7 @@ export default function ContactForm() {
             value={formData.email}
             onChange={handleChange}
           />
-          <ValidationError prefix="Email" field="_replyto" errors={state.errors} />
+          <ValidationError prefix="Email" field="_replyto" errors={state.errors} className="form-error" />
         </div>
 
         <div className="form-field">
@@ -148,7 +142,7 @@ export default function ContactForm() {
         </div>
 
         <div className="form-field">
-          <label htmlFor="message">Message *</label>
+          <label htmlFor="message">Message (required)</label>
           <textarea
             id="message"
             name="message"
@@ -158,28 +152,22 @@ export default function ContactForm() {
             value={formData.message}
             onChange={handleChange}
           />
-          <ValidationError prefix="Message" field="message" errors={state.errors} />
+          <ValidationError prefix="Message" field="message" errors={state.errors} className="form-error" />
         </div>
 
         <button
           type="submit"
           disabled={state.submitting}
           className="cta-button"
-          style={{
-            cursor: state.submitting ? "not-allowed" : "pointer",
-            opacity: state.submitting ? 0.7 : 1,
-            alignSelf: "flex-start"
-          }}
         >
-          {state.submitting ? "Sending..." : "Send Message"}
+          {state.submitting ? "Sending…" : "Send message"}
         </button>
 
         {/* General (non-field-specific) errors */}
-        <ValidationError errors={state.errors} />
+        <ValidationError errors={state.errors} className="form-error" />
       </form>
-      </div>
 
-      <aside className="contact-aside card">
+      <div className="contact-aside">
         <h2>What happens next</h2>
         <ol className="contact-steps">
           {nextSteps.map((step) => (
@@ -188,14 +176,12 @@ export default function ContactForm() {
         </ol>
 
         <h2>Rather email?</h2>
-        <p>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-        </p>
         <p className="contact-links">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
           <a href={site.founder.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href={site.founder.github} target="_blank" rel="noopener noreferrer">GitHub</a>
         </p>
-      </aside>
+      </div>
     </main>
   );
 }

@@ -1,20 +1,16 @@
 import "./globals.css";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import Providers from "../components/Providers";
 import StructuredData from "../components/StructuredData";
 import { SITE_URL, site } from "../lib/site";
 
-const inter = Inter({
+// One family, two widths: wide and heavy for headings (like the lettering under
+// the logo), normal width for everything else.
+const mona = Mona_Sans({
   subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-heading",
+  axes: ["wdth"],
+  variable: "--font-mona",
   display: "swap",
 });
 
@@ -34,14 +30,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={mona.variable}>
       <body>
         <StructuredData />
-        <Providers>
-          <Navbar />
-          {children}
-          <Footer />
-        </Providers>
+        <Navbar />
+        {children}
+        <Footer />
       </body>
     </html>
   );

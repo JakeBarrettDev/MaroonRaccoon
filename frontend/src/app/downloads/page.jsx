@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import PageHero from "@/components/PageHero";
 import ClawdStage from "@/components/ClawdStage";
 import { downloads } from "@/data/downloads";
 
@@ -25,18 +24,17 @@ function FeatureImage({ feature }) {
 
 export default function DownloadsPage() {
   return (
-    <main style={{ padding: "2rem" }}>
-      <PageHero
-        eyebrow="Free downloads"
-        title="Downloads"
-        subtitle="Small things I made for myself and now give away. Free, no sign-up."
-        primaryCtaLabel="Tell me what breaks"
-        primaryCtaHref="/contact"
-      />
+    <main className="wrap">
+      <header className="download-header">
+        <h1>Downloads</h1>
+        <p className="lede">
+          Small things I made for myself and now give away. Free, no sign-up.
+          If one breaks, <Link href="/contact">tell me what happened</Link>.
+        </p>
+      </header>
 
       <div className="downloads-list">
         {downloads.map((d) => (
-          // Wide screens: picture beside the text. Phones: one card, picture on top.
           <article key={d.slug} className="download-feature">
             {d.feature && (
               <div className="download-feature-art">
@@ -50,11 +48,10 @@ export default function DownloadsPage() {
               </div>
             )}
             <div className="download-feature-body">
-              <span className="download-status">{d.status}</span>
-              <h2 className="download-card-title">{d.title}</h2>
-              <p className="download-feature-summary">{d.summary}</p>
+              <h2>{d.title}</h2>
+              <p className="lede">{d.summary}</p>
               <p className="download-meta">
-                {d.platforms} · {d.price} · {d.license}
+                {d.status}. {d.platforms}. {d.price}. {d.license}.
               </p>
               <p className="download-disclaimer">{d.disclaimer}</p>
               <Link href={`/downloads/${d.slug}`} className="cta-button">

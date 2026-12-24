@@ -1,35 +1,26 @@
 import Link from "next/link";
-import Image from "next/image";
+import PageHero from "@/components/PageHero";
 
 export default function NotFound() {
   return (
-    <main style={{ padding: "5rem 2rem", maxWidth: "700px", margin: "0 auto", textAlign: "center" }}>
-      <Image
-        src="/PacketTyping.png"
-        alt="Packet the raccoon searching at his laptop"
-        width={380}
-        height={253}
-        priority
-        style={{ maxWidth: "100%", height: "auto", margin: "0 auto 2rem", display: "block" }}
+    <main>
+      <PageHero
+        title="This page got raided."
+        subtitle="Packet rummaged through every bin on the server and came up empty. The page you're looking for moved or never existed."
+        image="/PacketTyping.png"
+        imageAlt="Packet the raccoon searching at his laptop"
+        ground="on-maroon"
       />
-
-      <span className="eyebrow">Error 404</span>
-      <h1>
-        This page got <span className="accent">raided.</span>
-      </h1>
-      <p style={{ fontSize: "1.15rem", color: "var(--text-muted)", marginBottom: "2.25rem" }}>
-        Packet rummaged through every bin on the server and came up empty —
-        the page you&apos;re looking for moved or never existed.
-      </p>
-
-      <div className="button-row" style={{ justifyContent: "center" }}>
-        <Link href="/" className="cta-button">
-          Back to home
-        </Link>
-        <Link href="/contact" className="btn-ghost">
-          Report a broken link
-        </Link>
-      </div>
+      <section className="band on-maroon">
+        <div className="wrap actions">
+          <Link href="/" className="cta-button">
+            Back to home
+          </Link>
+          <Link href="/contact" className="text-link">
+            Report a broken link
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

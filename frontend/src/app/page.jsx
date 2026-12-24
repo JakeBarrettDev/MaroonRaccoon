@@ -1,8 +1,9 @@
+import Link from "next/link";
 import HomeHero from "../components/HomeHero";
-import AboutSection from "../components/AboutSection";
-import RevealMotion from "../components/RevealMotion";
+import RecentWork from "../components/RecentWork";
 import HowItWorks from "../components/HowItWorks";
-import Marquee from "../components/Marquee";
+import AboutSection from "../components/AboutSection";
+import ClosingBand from "../components/ClosingBand";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -10,25 +11,23 @@ export const metadata = {
 
 export default function HomePage() {
   return (
-    <main className="home-main">
-      <div className="page-container">
-        <HomeHero />
-      </div>
-      <div className="marquee-wrap">
-        <Marquee />
-      </div>
-      <div className="page-container">
-        <RevealMotion>
-        <section style={{ padding: "2rem" }} id="about">
-          <AboutSection />
-        </section>
-        </RevealMotion>
-        <RevealMotion>
-        <section style={{ padding: "2rem" }} id="how-it-works">
-          <HowItWorks />
-        </section>
-        </RevealMotion>
-      </div>
+    <main>
+      <HomeHero />
+      <section className="band on-maroon">
+        <div className="wrap promise">
+          <p className="statement">
+            Most sites go live in about two weeks. There are no required monthly
+            fees, and the code, the domain and the accounts are all yours.
+          </p>
+          <Link href="/services" className="text-link">
+            Services and prices
+          </Link>
+        </div>
+      </section>
+      <RecentWork />
+      <HowItWorks />
+      <AboutSection />
+      <ClosingBand />
     </main>
   );
 }

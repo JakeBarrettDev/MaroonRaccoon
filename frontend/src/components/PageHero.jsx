@@ -1,36 +1,29 @@
-import Link from "next/link";
 import Image from "next/image";
 
-export default function PageHero({
-  eyebrow = null,
-  title,
-  subtitle,
-  primaryCtaLabel = "Get a quote",
-  primaryCtaHref = "/contact",
-  image = null,
-  imageAlt = "",
-  imageSize = "400px"
-}) {
+// The top of an inner page: title on the left, Packet at his desk on the right.
+// `ground` is the colour class of the section that follows, so the hill he sits
+// on runs straight into it.
+export default function PageHero({ title, subtitle, image, imageAlt = "", ground }) {
   return (
-    <section style={{ padding: "3rem 2rem" }}>
-      <div className="page-hero-container">
+    <section className="page-hero">
+      <div className="wrap page-hero-inner">
         <div className="page-hero-text">
-          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
           <h1>{title}</h1>
-
           {subtitle && <p className="lede">{subtitle}</p>}
-
-          <Link href={primaryCtaHref} className="cta-button">
-            {primaryCtaLabel}
-          </Link>
         </div>
-
         {image && (
-          <div className="page-hero-image" style={{ maxWidth: imageSize }}>
-            <Image src={image} alt={imageAlt} width={800} height={800} />
-          </div>
+          <Image
+            src={image}
+            alt={imageAlt}
+            width={1200}
+            height={800}
+            sizes="(max-width: 820px) 100vw, 720px"
+            className="page-hero-art"
+            priority
+          />
         )}
       </div>
+      <div className={`ground ${ground}`} aria-hidden="true" />
     </section>
   );
 }

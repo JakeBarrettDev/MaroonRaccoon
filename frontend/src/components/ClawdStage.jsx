@@ -144,7 +144,7 @@ export default function ClawdStage({ scenes = DEFAULT_SCENES, showLabel = true, 
       {showLabel && live && (
         <p className="clawd-stage-label">
           <strong>{label}</strong>
-          <span> · click him for a pat</span>
+          <span>. Click him for a pat.</span>
         </p>
       )}
     </div>

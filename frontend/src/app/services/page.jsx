@@ -1,6 +1,5 @@
-import PageHero from "../../components/PageHero";
-import Link from "next/link";
-import Image from "next/image";
+import PageHero from "@/components/PageHero";
+import ClosingBand from "@/components/ClosingBand";
 
 export const metadata = {
   title: "Web Design & Development Services",
@@ -9,24 +8,37 @@ export const metadata = {
   alternates: { canonical: "/services" },
 };
 
-const icons = {
-  website: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M3 9h18M7 13h6M7 16h4" />
-    </>
-  ),
-  landing: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="5" />
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-    </>
-  ),
-  refresh: (
-    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-  ),
-};
+const services = [
+  {
+    title: "Small business website",
+    description: "A modern multi-page site that looks great on mobile and is easy to maintain.",
+    price: "$1,000",
+    wasPrice: "$1,250",
+    timeline: "Launch pricing. Live in 2–3 weeks.",
+    features: ["Home, services and contact pages", "Mobile-first and fast loading", "SEO optimized", "Easy to update"],
+  },
+  {
+    title: "Landing page",
+    description: "One focused page built to convert visitors into calls, bookings, or messages.",
+    price: "$500",
+    timeline: "Live in 1–2 weeks.",
+    features: ["One clear ask and a contact form", "Perfect for ads or promos", "Conversion-focused design", "A/B testing ready"],
+  },
+  {
+    title: "Fixes and refresh",
+    description: "Clean up an existing site: mobile issues, layout problems, speed, and polish.",
+    price: "Quoted up front",
+    timeline: "Fixed price before work starts.",
+    features: ["Quick turnaround", "Prioritized improvements", "Performance boost", "Mobile optimization"],
+  },
+  {
+    title: "Support, if you want it",
+    description: "Someone to call after launch: small updates and maintenance, handled for you.",
+    price: "$75 a month",
+    timeline: "Optional. No long-term contract, cancel anytime.",
+    features: ["Small updates included", "Bigger changes quoted first"],
+  },
+];
 
 const faqs = [
   {
@@ -56,109 +68,45 @@ const faqs = [
 ];
 
 export default function ServicesPage() {
-  const services = [
-    {
-      title: "Small Business Website",
-      icon: "website",
-      description: "A modern multi-page site that looks great on mobile and is easy to maintain.",
-      price: "$1,000",
-      wasPrice: "$1,250",
-      priceNote: "launch pricing",
-      timeline: "Live in 2–3 weeks",
-      features: [
-        "Home + Services + Contact",
-        "Mobile-first + fast loading",
-        "SEO optimized",
-        "Easy to update"
-      ]
-    },
-    {
-      title: "Landing Page",
-      icon: "landing",
-      description: "One focused page built to convert visitors into calls, bookings, or messages.",
-      price: "$500",
-      timeline: "Live in 1–2 weeks",
-      features: [
-        "Clear CTA + contact form",
-        "Perfect for ads or promos",
-        "Conversion-focused design",
-        "A/B testing ready"
-      ]
-    },
-    {
-      title: "Fixes + Refresh",
-      icon: "refresh",
-      description: "Clean up an existing site: mobile issues, layout problems, speed, and polish.",
-      price: "Quoted up front",
-      timeline: "Fixed price before work starts",
-      features: [
-        "Quick turnaround",
-        "Prioritized improvements",
-        "Performance boost",
-        "Mobile optimization"
-      ]
-    }
-  ];
-
   return (
-    <main style={{ padding: "2rem" }}>
+    <main>
       <PageHero
-        eyebrow="What I offer"
-        title="Services"
-        subtitle="Clear options, transparent pricing, and a smooth process."
-        primaryCtaLabel="Get a quote"
-        primaryCtaHref="/contact"
+        title="Services and prices"
+        subtitle="No templates. Just easy-to-maintain, fully custom websites tailored to your needs."
         image="/services/PacketConsultant_Transparent.png"
-        imageAlt="Packet has many services for your website needs!"
-        imageSize="480px"
+        imageAlt="Packet at his desk, explaining what a website needs"
+        ground="on-bone"
       />
 
-      <div style={{ maxWidth: "1200px", margin: "3rem auto", textAlign: "center" }}>
-        <div className="section-head">
-          <h2>What I Offer</h2>
-          <p>
-            No templates. Just easy-to-maintain, fully custom websites tailored
-            to your needs.
-          </p>
-          <div className="tail-divider" aria-hidden="true" />
-        </div>
-
-        {/* Services Grid */}
-        <div className="services-grid">
-          {services.map((service, index) => (
-            <div key={index} className="card card-hover service-card">
-              <div className="service-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  {icons[service.icon]}
-                </svg>
+      <section className="band on-bone" aria-label="Prices">
+        <div className="wrap">
+          {services.map((service) => (
+            <article key={service.title} className="price-row">
+              <div>
+                <h2>{service.title}</h2>
+                <p>{service.description}</p>
               </div>
-              <h3 className="service-title">{service.title}</h3>
-              <p className="service-price">
-                {service.wasPrice && <s className="service-was">{service.wasPrice}</s>}
-                <strong>{service.price}</strong>
-                {service.priceNote && <span className="service-price-note">{service.priceNote}</span>}
-              </p>
-              <p className="service-timeline">{service.timeline}</p>
-              <p className="service-description">{service.description}</p>
-              <ul className="service-features">
-                {service.features.map((feature, i) => (
-                  <li key={i}>{feature}</li>
+              <ul className="plain-list">
+                {service.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
                 ))}
               </ul>
-            </div>
+              <div>
+                <p className="price">
+                  {service.wasPrice && <s>{service.wasPrice}</s>}
+                  {service.price}
+                </p>
+                <p>{service.timeline}</p>
+              </div>
+            </article>
           ))}
         </div>
+      </section>
 
-        <p className="services-footnote">
-          Optional support &amp; maintenance is $75/month after launch — no
-          long-term contract, cancel anytime.
-        </p>
-
-        <section className="faq" aria-labelledby="faq-heading">
-          <div className="section-head">
-            <h2 id="faq-heading">Common questions</h2>
-          </div>
-          <div className="faq-list">
+      <section className="band rise on-walnut" aria-labelledby="faq-heading">
+        <div className="wrap split">
+          <h2 id="faq-heading">Common questions</h2>
+          <div>
             {faqs.map((item) => (
               <details key={item.q} className="faq-item">
                 <summary>{item.q}</summary>
@@ -166,24 +114,19 @@ export default function ServicesPage() {
               </details>
             ))}
           </div>
-        </section>
-
-        {/* PDF Download Section */}
-        <div className="cta-section">
-          <h2 style={{ marginBottom: "1rem" }}>Want the Full Breakdown?</h2>
-          <p style={{ fontSize: "1.1rem", marginBottom: "1.5rem" }}>
-            Download my comprehensive services guide with detailed pricing and timelines.
-          </p>
-          <Link 
-            href="/services/MaroonRaccoon-Web-Services-Guide.pdf" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="cta-button"
-          >
-            Download Services PDF
-          </Link>
         </div>
-      </div>
+      </section>
+
+      <ClosingBand>
+        <a
+          href="/services/MaroonRaccoon-Web-Services-Guide.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link"
+        >
+          Read the full services guide (PDF)
+        </a>
+      </ClosingBand>
     </main>
   );
 }
