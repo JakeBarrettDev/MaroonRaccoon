@@ -1,6 +1,6 @@
 /*
- * Clawd's drawing code, copied unchanged from Clawd Reminder 1.2.0
- * (dashboard/index.html, from "const MOODS" to the end of "const Mascot", app commit e026188).
+ * Clawd's drawing code, copied unchanged from Clawd Reminder 1.2.1
+ * (dashboard/index.html, from "const MOODS" to the end of "const Mascot", app commit 22ed7e2).
  * MIT licence, Copyright (c) 2026 Maroon Raccoon. Clawd himself belongs to Anthropic; this is an unofficial fan project.
  *
  * Do not edit by hand. To update, copy the same block from the app again and keep the

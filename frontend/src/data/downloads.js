@@ -6,7 +6,7 @@ export const downloads = [
   {
     slug: "clawd-reminder",
     title: "Clawd Reminder",
-    version: "1.2.0",
+    version: "1.2.1",
     released: "December 2026",
     status: "Version 1.2, tell me what breaks",
     platforms: "Windows and Linux",
@@ -39,25 +39,25 @@ export const downloads = [
       "It is free and it runs entirely on your own computer. It never runs Claude by itself unless you switch on a feature that says so. It does add a short note to the start of each session (see \"What it adds to a session\" below).",
     ],
 
-    // Built from the app's commit e026188, into public/downloads/clawd-reminder/.
+    // Built from the app's commit 22ed7e2, into public/downloads/clawd-reminder/.
     // The app's own updater reads version.json in that folder and downloads the zip,
     // so three things must always agree: the zip file, the sha256 here, and the
     // sha256 in version.json. Put a new zip up before version.json points at it.
     files: [
       {
         label: "Download the zip",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.2.0.zip",
-        name: "clawd-reminder-1.2.0.zip",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.2.1.zip",
+        name: "clawd-reminder-1.2.1.zip",
         size: "709 KB",
-        sha256: "54265a95beb545df3b2d25f9b453ddc3beaa2bab1733fb1e9bc31e3b88120c85",
+        sha256: "0ac01254434ed96f5717824370388cd20fc573faa1da8bc39690b5e6bd4dd964",
         note: "Windows and Linux",
       },
       {
         label: "Download the tar.gz",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.2.0.tar.gz",
-        name: "clawd-reminder-1.2.0.tar.gz",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.2.1.tar.gz",
+        name: "clawd-reminder-1.2.1.tar.gz",
         size: "690 KB",
-        sha256: "c16c2ba9b40d5c2a6abb2b6d8258c428bb1fdf264dee83038f9b11712fb13b19",
+        sha256: "8989ec85616650978f326af0dd2e7fbabb7fab3d0c8cf2b5848f587138eb856a",
         note: "The same files, for Linux if you prefer",
       },
     ],
@@ -225,7 +225,7 @@ export const downloads = [
 
     // Taken from the README's "What it adds to a session" and "What runs Claude".
     addsToSession: [
-      "When a session starts, the hook adds a note of about 200 words to it. The note tells Claude that it may leave a line on where the project stands, what it did not check, and ideas worth your attention, and how to do so. That is where \"Where things stand\" and \"Not checked\" on the dashboard come from. If the project has earlier notes, the newest are added too, so the session knows where things were left; the whole is kept under 10,000 characters, which is the most Claude Code passes on. A session you resume gets a line or two instead.",
+      "When a session starts, the hook adds a note of about 200 words to it. The note tells Claude that it may leave a line on where the project stands, what it did not check, and ideas worth your attention, and how to do so. That is where \"Where things stand\" and \"Not checked\" on the dashboard come from. If the project has earlier notes, the newest are added too, so the session knows where things were left; the whole is kept under 10,000 characters, which is the most Claude Code passes on. A session you resume is not told again; it gets a line or two at most.",
       "When you pat Clawd for a session, that session is told so with its next prompt, in one line.",
       "Those notes are part of the session's context, so they cost a little of your usage. To switch the start-of-session note off, put \"notes\": false, \"suggestions\": false, \"primer\": false in config.json and restart the hub. The dashboard still shows your sessions; those two lists stay empty.",
       "Nothing runs Claude by default. One feature does, if you switch it on: a written recap of the last few hours. It says so beside its button.",
