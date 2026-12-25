@@ -43,7 +43,7 @@ const HEAD_LENGTH = /* glsl */ `
     len *= smoothstep(0.045, 0.085, length((p - vec3(0.0, 1.845, 0.625)) / vec3(1.45, 1.0, 1.0)));
     len *= 1.0 - 0.50 * onJaw(p) * smoothstep(0.36, 0.42, p.z) * smoothstep(0.17, 0.12, mx);  // chin
     float lip = inMouth(vUv2);
-    len *= 1.0 - mix(smoothstep(-0.001, 0.005, lip), smoothstep(-0.018, -0.005, lip), onJaw(p));
+    len *= 1.0 - mix(smoothstep(-0.001, 0.005, lip), smoothstep(-0.020, -0.008, lip), onJaw(p));
     len *= mix(1.0, 0.45, smoothstep(1.58, 1.50, p.y));                                // tucked into the collar
     return len;
   }
@@ -190,7 +190,7 @@ export function furMaterial(kind, shells, uniforms) {
         vLen = furLength(p);
         ${kind === "head" ? `
         vec3 corner = p - vec3(sign(p.x) * 0.098, 1.752, 0.43);                      // a smile lifts these
-        transformed += vec3(sign(p.x) * 0.006, 0.024, 0.0) * uSmile * exp(-dot(corner, corner) / 0.0020);` : ""}
+        transformed += vec3(sign(p.x) * 0.006, 0.030, 0.0) * uSmile * exp(-dot(corner, corner) / 0.0020);` : ""}
         ${kind === "body" ? "transformed -= normal * uTuck * 0.075 * smoothstep(0.56, 0.68, p.y);" : ""}
         vec3 comb = ${k.comb} + uDrag;
         comb -= normal * dot(comb, normal);
@@ -230,7 +230,7 @@ export function furMaterial(kind, shells, uniforms) {
         float bare = 0.0;
         ${kind === "head" ? `
         float lip = inMouth(vUv2) + (vnoise(vRest * 120.0) - 0.5) * 0.002;
-        float edge = mix(-0.0045, -0.0085, onJaw(vRest));
+        float edge = mix(-0.0050, -0.0105, onJaw(vRest));
         float skin = smoothstep(edge - 0.003, edge + 0.002, lip);
         float gum = smoothstep(0.010, 0.017, lip);
         fur = mix(fur, fur * vec3(0.62, 0.55, 0.51), smoothstep(-0.026, -0.004, lip) * (1.0 - skin) * 0.75); // greyer fur round the lips
@@ -248,7 +248,7 @@ export function furMaterial(kind, shells, uniforms) {
       .replace("#include <opaque_fragment>", `${kind === "head" ? `
         // the hoodie's red glow, held back so his chin stays cream
         float chin = smoothstep(0.30, 0.42, vRest.z) * (1.0 - bare) * smoothstep(1.80, 1.74, vRest.y);
-        outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.30, 0.60, 0.10)) * vec3(2.05, 1.72, 1.36), chin * 0.85);` : ""}
+        outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.30, 0.60, 0.10)) * vec3(1.55, 1.31, 1.06), chin * 0.85);` : ""}
         #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => `packet-fur-${kind}-${shells > 0}`;

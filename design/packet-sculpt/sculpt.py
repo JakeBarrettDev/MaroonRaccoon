@@ -101,7 +101,7 @@ def swing(p, by):
 def lip_y(mx, z):
     """Where his lips meet: a small notch under the nose, a dip, then up to the corners."""
     t = np.clip(mx / 0.10, 0, 1)
-    return 1.750 + 0.007 * np.exp(-((mx / 0.014) ** 2)) - 0.010 * np.sin(np.pi * np.minimum(t * 1.1, 1)) + 0.013 * t * t + 0.014 * ss(0.52, 0.40, z)
+    return 1.750 + 0.007 * np.exp(-((mx / 0.014) ** 2)) - 0.010 * np.sin(np.pi * np.minimum(t * 1.1, 1)) + 0.021 * t * t + 0.014 * ss(0.52, 0.40, z)
 
 
 def f_skull(p):
@@ -122,7 +122,7 @@ def f_skull(p):
 
 def f_chin(q):
     """The lower jaw, uncut and shut: narrower than the upper one, so the lips hang over it."""
-    d = ellipsoid(q, (0, 1.740, 0.472), (0.063, 0.034, 0.108))
+    d = ellipsoid(q, (0, 1.742, 0.468), (0.077, 0.033, 0.108))
     return smin(d, cone(q, (0, 1.752, 0.42), (0, 1.760, 0.30), 0.066, 0.085), 0.035)
 
 
