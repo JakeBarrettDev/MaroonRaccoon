@@ -85,20 +85,92 @@ def f_ear(m):
     return smax(outer, -inner, 0.018)
 
 
-def f_head(p):
+# His mouth. He is sculpted mid-yawn, so the inside is really there; the website shuts it by
+# turning the "jaw" bone back up by GAPE.
+JAW, GAPE = A(0, 1.765, 0.34), 0.42
+CORNER = 0.385  # how far back the lips part
+
+
+def swing(p, by):
+    """Turn points about the hinge of his jaw (positive opens it)."""
+    y, z = p[..., 1] - JAW[1], p[..., 2] - JAW[2]
+    c, s = np.cos(by), np.sin(by)
+    return np.stack([p[..., 0], JAW[1] + y * c - z * s, JAW[2] + y * s + z * c], -1)
+
+
+def lip_y(mx, z):
+    """Where his lips meet: a small notch under the nose, a dip, then up to the corners."""
+    t = np.clip(mx / 0.10, 0, 1)
+    return 1.750 + 0.007 * np.exp(-((mx / 0.014) ** 2)) - 0.010 * np.sin(np.pi * np.minimum(t * 1.1, 1)) + 0.013 * t * t + 0.014 * ss(0.52, 0.40, z)
+
+
+def f_skull(p):
+    """His head without the lower jaw, before the mouth is cut into it."""
     m = mirror(p)
     d = ellipsoid(p, (0, 1.97, 0.01), (0.33, 0.290, 0.355))
     d = smin(d, ellipsoid(m, (0.18, 1.86, 0.06), (0.22, 0.20, 0.25)), 0.12)
     # the ruff behind the cheeks, and the neck running down into the collar
     d = smin(d, cone(m, (0.25, 1.86, 0.00), (0.43, 1.77, -0.13), 0.15, 0.05), 0.12)
     d = smin(d, cone(p, (0, 1.84, -0.05), (0, 1.48, -0.03), 0.24, 0.25), 0.12)
-    # muzzle: a tapering wedge, lip pads, chin
+    # muzzle: a tapering wedge and two whisker pads
     d = smin(d, cone(p, (0, 1.890, 0.24), (0, 1.820, 0.53), 0.180, 0.093), 0.10)
     d = smin(d, ellipsoid(m, (0.043, 1.790, 0.54), (0.068, 0.058, 0.082)), 0.04)
-    d = smin(d, ellipsoid(p, (0, 1.735, 0.48), (0.074, 0.044, 0.105)), 0.035)
     d = smin(d, ellipsoid(m, (0.135, 2.025, 0.265), (0.11, 0.045, 0.08)), 0.06)
     d = smax(d, -ellipsoid(m, (0.150, 1.945, 0.400), (0.066, 0.062, 0.075)), 0.025)
     return smin(d, f_ear(m), 0.035)
+
+
+def f_chin(q):
+    """The lower jaw, uncut and shut: narrower than the upper one, so the lips hang over it."""
+    d = ellipsoid(q, (0, 1.740, 0.472), (0.063, 0.034, 0.108))
+    return smin(d, cone(q, (0, 1.752, 0.42), (0, 1.760, 0.30), 0.066, 0.085), 0.035)
+
+
+def upper(p):
+    m = mirror(p)
+    gap = smax(p[..., 1] - lip_y(m[..., 0], p[..., 2]), CORNER - p[..., 2], 0.02)
+    d = smax(f_skull(p), -gap, 0.009)
+    return smax(d, -ellipsoid(p, (0, 1.755, 0.475), (0.052, 0.030, 0.100)), 0.012)  # palate
+
+
+def lower(p):
+    q = swing(p, -GAPE)
+    d = smax(f_chin(q), q[..., 1] - lip_y(np.abs(q[..., 0]), q[..., 2]) - 0.003, 0.008)
+    return smax(d, -ellipsoid(q, (0, 1.750, 0.480), (0.043, 0.022, 0.085)), 0.010)  # where the tongue lies
+
+
+def f_head(p):
+    return smin(upper(p), lower(p), 0.03)
+
+
+def in_mouth(p):
+    """For points on his face: how deep inside the mouth (0.5 at the edge of the lip, 1 at 3 cm in, 0 at 3 cm out)."""
+    q = swing(p, -GAPE)
+    on_jaw = np.abs(lower(p)) < np.abs(upper(p))
+    r = np.where(on_jaw[:, None], q, p)
+    depth = np.where(on_jaw, -f_chin(q), -f_skull(p))
+    away = np.hypot(r[:, 1] - lip_y(np.abs(r[:, 0]), r[:, 2]), np.maximum(0, CORNER - r[:, 2]))
+    v = np.where((depth > 0.0015) & (r[:, 2] > CORNER - 0.03) & (away < 0.09), depth, -away)
+    return 0.5 + 0.5 * np.clip(v / 0.03, -1, 1)
+
+
+def f_tongue(p):
+    q = swing(p, -GAPE)
+    d = ellipsoid(q, (0, 1.7520, 0.484), (0.0385, 0.0135, 0.082))
+    return smax(d, -(np.hypot(q[..., 0], q[..., 1] - 1.7700) - 0.0065), 0.008)  # the groove down the middle
+
+
+def f_teeth(p):
+    """Small and blunt: a row of nibblers and four modest canines."""
+    out = []
+    for q, k, y0 in ((p, 1, 1.762), (swing(p, -GAPE), -1, 1.738)):
+        m = mirror(q)
+        back = 0 if k > 0 else -0.012
+        d = cone(m, (0.034, y0, 0.558 + back), (0.035, y0 - 0.013 * k, 0.561 + back), 0.0062, 0.0026)
+        for x, z in ((0.005, 0.578), (0.0145, 0.5755), (0.0235, 0.570)):
+            d = np.minimum(d, cone(m, (x, y0, z + back), (x, y0 - 0.0055 * k, z + 0.001 + back), 0.0046, 0.0036))
+        out.append(d)
+    return np.minimum(*out)
 
 
 SHOULDER, ELBOW, WRIST = A(0.27, 1.36, 0.02), A(0.58, 1.17, 0.04), A(0.86, 1.02, 0.08)
@@ -241,15 +313,22 @@ def f_tail(p):
 
 
 def f_nose(p):
-    d = ellipsoid(p, (0, 1.852, 0.618), (0.047, 0.031, 0.034))
-    return smin(d, ellipsoid(p, (0, 1.830, 0.622), (0.022, 0.024, 0.024)), 0.022)
+    m = mirror(p)
+    d = ellipsoid(p, (0, 1.857, 0.616), (0.056, 0.034, 0.036))
+    d = smin(d, ellipsoid(m, (0.034, 1.843, 0.614), (0.024, 0.025, 0.030)), 0.020)
+    d = smin(d, ellipsoid(p, (0, 1.824, 0.620), (0.025, 0.026, 0.026)), 0.020)
+    # nostrils, each with a slit curling out to the side, and the groove down to the lip
+    d = smax(d, -ellipsoid(m, (0.0265, 1.840, 0.652), (0.0125, 0.0110, 0.022)), 0.006)
+    d = smax(d, -cone(m, (0.032, 1.840, 0.646), (0.060, 1.850, 0.616), 0.0070, 0.0035), 0.006)
+    return smax(d, -cone(p, (0, 1.832, 0.652), (0, 1.795, 0.645), 0.0020, 0.0035), 0.006)
 
 
 # ---------------------------------------------------------------- skeleton
 # Every bone rests unrotated, so turning one turns it about the plain x, y, z axes.
 
 BONES = [("root", None, (0, 0, 0)), ("hips", "root", (0, 0.50, 0)), ("spine", "hips", (0, 0.85, 0)),
-         ("chest", "spine", (0, 1.15, 0)), ("head", "chest", (0, 1.64, -0.04))]
+         ("chest", "spine", (0, 1.15, 0)), ("head", "chest", (0, 1.64, -0.04)),
+         ("jaw", "head", JAW), ("blep", "jaw", swing(A(0, 1.7520, 0.44), GAPE)), ("lick", "blep", swing(A(0, 1.7520, 0.52), GAPE))]
 for s, k in (("L", 1), ("R", -1)):
     f = A(k, 1, 1)
     BONES += [
@@ -282,9 +361,18 @@ def weights(part, p):
         t = ((m - EAR_BASE) @ ax) / (ax @ ax)
         e = ss(0.0, 0.40, t) * ss(0.12, 0.20, m[:, 0]) * ss(2.10, 2.20, y)
         n = 1 - ss(1.50, 1.74, y)  # the neck stays with the collar
-        put("ear*", e); put("chest", n); put("head", 1 - e - n)
+        # his lower jaw is whatever hangs below the hinge, fading out round the corners of his mouth
+        down = np.arctan2(JAW[1] - y, np.maximum(z - JAW[2], 1e-3)) / GAPE
+        j = ss(0.42, 0.78, down) * ss(JAW[2] - 0.01, JAW[2] + 0.08, z)
+        put("ear*", e); put("chest", n * (1 - j)); put("jaw", j); put("head", (1 - e - n) * (1 - j))
     elif part == "nose":
         put("head", 1.0)
+    elif part == "tongue":
+        tip = ss(0.485, 0.555, swing(p, -GAPE)[:, 2])
+        put("blep", 1 - tip); put("lick", tip)  # (a bone cannot share the mesh's name)
+    elif part == "teeth":
+        j = np.where(np.arctan2(JAW[1] - y, z - JAW[2]) > GAPE * 0.6, 1.0, 0.0)
+        put("jaw", j); put("head", 1 - j)
     elif part == "hoodie":
         c = ss(0.95, 1.30, y); s = ss(0.66, 0.98, y)
         ax = ELBOW - SHOULDER
@@ -332,10 +420,19 @@ def grad(f, p, e=1e-4):
     return g / (2 * e)
 
 
-def mesh(f, lo, hi, h):
+def ruler(lo, hi, h, fine):
+    """Grid lines from lo to hi, h apart, or closer together inside `fine`."""
+    if not fine:
+        return lo + np.arange(int(np.ceil((hi - lo) / h)) + 1) * h
+    a, b, k = fine
+    span = lambda s, e, step: np.linspace(s, e, max(2, int(np.ceil((e - s) / step)) + 1))
+    return np.concatenate([span(lo, a, h)[:-1], span(a, b, k), span(b, hi, h)[1:]])
+
+
+def mesh(f, lo, hi, h, fine=(None, None, None)):
     """Surface nets, relaxed and then pulled exactly onto the surface."""
-    n = np.ceil((A(*hi) - A(*lo)) / h).astype(int) + 1
-    ax = [lo[i] + np.arange(n[i]) * h for i in range(3)]
+    ax = [ruler(lo[i], hi[i], h, fine[i]) for i in range(3)]
+    n = np.array([len(a) for a in ax])
     V = np.stack([f(np.stack(np.meshgrid([x], ax[1], ax[2], indexing="ij"), -1))[0] for x in ax[0]])
     inside = V < 0
     acc = np.zeros(tuple(n - 1) + (3,)); cnt = np.zeros(tuple(n - 1))
@@ -354,7 +451,8 @@ def mesh(f, lo, hi, h):
             cnt += hit
     cells = cnt > 0
     idx = -np.ones(cells.shape, int); idx[cells] = np.arange(cells.sum())
-    P = (np.argwhere(cells) + acc[cells] / cnt[cells][:, None]) * h + A(*lo)
+    P = np.argwhere(cells) + acc[cells] / cnt[cells][:, None]
+    P = np.stack([np.interp(P[:, i], np.arange(n[i]), ax[i]) for i in range(3)], 1)
     quads = []
     for k in range(3):
         u, v = (k + 1) % 3, (k + 2) % 3
@@ -383,15 +481,17 @@ def mesh(f, lo, hi, h):
     return P, N, T
 
 
-# Name, field, bounds, cell size
+# Name, field, bounds, cell size, and where the cells should be finer (x, y, z)
 PARTS = [
-    ("face", f_head, (-0.60, 1.16, -0.52), (0.60, 2.54, 0.70), 0.0205),
+    ("face", f_head, (-0.60, 1.16, -0.52), (0.60, 2.54, 0.70), 0.0205, ((-0.125, 0.125, 0.0110), (1.61, 1.79, 0.0105), (0.37, 0.64, 0.0110))),
     ("tail", f_tail, (-1.32, -0.02, -0.86), (0.18, 1.46, -0.16), 0.034),
     ("hoodie", f_hoodie, (-1.00, 0.60, -0.62), (1.00, 1.72, 0.62), 0.0225),
     ("body", f_body, (-0.62, -0.02, -0.58), (0.62, 0.90, 0.56), 0.0265),
     ("strings", f_strings, (-0.13, 1.10, 0.28), (0.13, 1.55, 0.48), 0.0085),
     ("hands", f_hands, (-1.16, 0.76, -0.06), (1.16, 1.12, 0.26), 0.0105),
-    ("nose", f_nose, (-0.07, 1.79, 0.56), (0.07, 1.90, 0.68), 0.0075),
+    ("nose", f_nose, (-0.08, 1.78, 0.55), (0.08, 1.91, 0.68), 0.0052),
+    ("tongue", f_tongue, (-0.05, 1.60, 0.36), (0.05, 1.78, 0.60), 0.0075),
+    ("teeth", f_teeth, (-0.05, 1.62, 0.48), (0.05, 1.78, 0.60), 0.0030),
 ]
 
 
@@ -400,7 +500,7 @@ def ambient(p, n, own):
     rng = np.random.default_rng(7)
     dirs = rng.normal(size=(22, 3)); dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
     occ = np.zeros(len(p)); tot = np.zeros(len(p))
-    fields = [q[1] for q in PARTS if q[0] not in ("strings", "nose")]
+    fields = [q[1] for q in PARTS if q[0] not in ("strings", "nose", "tongue", "teeth")]
     for d in dirs:
         dn = d + n * 1.05
         dn /= np.linalg.norm(dn, axis=1, keepdims=True)
@@ -416,9 +516,9 @@ def ambient(p, n, own):
 
 
 def build(i):
-    name, f, lo, hi, h = PARTS[i]
-    P, N, T = mesh(f, lo, hi, h)
-    along = tail_eval(P)[1] if name == "tail" else np.zeros(len(P))
+    name, f, *grid = PARTS[i]
+    P, N, T = mesh(f, *grid)
+    along = tail_eval(P)[1] if name == "tail" else in_mouth(P) if name == "face" else np.zeros(len(P))
     return name, P, N, T, ambient(P, N, name), weights(name, P), along
 
 
@@ -448,7 +548,7 @@ def main(out):
     ibm = np.tile(np.eye(4, dtype=np.float32), (len(BONES), 1, 1)); ibm[:, 3, :3] = -BP
 
     total = 0
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(8) as pool:
         built = list(pool.map(build, range(len(PARTS))))
     for name, P, N, T, ao, (J, W), along in built:
         W8 = np.round(W * 255).astype(int); W8[:, 0] += 255 - W8.sum(1)

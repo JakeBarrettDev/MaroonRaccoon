@@ -172,6 +172,7 @@ export const ACTS = {
       w.ears = 0.7 * Math.max(peek * down, hump(10.7, 10.9, 11.6, 12.0, t));
       w.smile = mix(0.5, 1, Math.max(peek, hump(10.7, 10.9, 12, 12.4, t)));
       w.pupil = 0.62 + 0.10 * peek;
+      w.glow = memo.lid * (1 - 0.7 * peek); // the screen, reflected in his eyes
       w.lean = 0.05 * down + 0.05 * going;
       w.wag = 0.12 + 0.35 * peek;
     },
@@ -235,6 +236,10 @@ export const ACTS = {
       w.y = mix(w.y, mix(0.62, 0.22, lift), busy * (1 - 0.8 * chew));
       w.lean = 0.05 * lift;
       w.open = Math.max(0.95 * hump(next - 0.3, next - 0.08, next, next + 0.07, t) * lift, 0.26 * chew * (0.5 + 0.5 * Math.sin(t * 17)));
+      // and he licks the crumbs off his lip
+      w.lick = hump(7.60, 7.75, 8.25, 8.45, t) * smooth(0, 0.4, u) * (gone ? 1 : 0);
+      w.lickX = Math.cos((t - 7.65) * 5.5);
+      w.open = Math.max(w.open, 0.34 * w.lick);
       w.pupil = mix(0.62, 0.86, busy * (1 - chew) * (1 - smooth(2.4, 2.6, t)));
       w.lid = 0.14 * chew + (gone ? 0.35 * smooth(6.9, 7.2, t) * smooth(0, 0.5, u) : 0);
       w.low = 0.55 * chew + (gone ? 0.4 : 0);

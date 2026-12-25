@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { ACTS, IDLE, TAPS, TOGETHER } from "./acts";
 import { Arm } from "./arm";
-import { clothMaterial, eyeMaterial, furMaterial } from "./materials";
+import { clothMaterial, eyeMaterial, furMaterial, lidMaterial, noseMaterial, tongueMaterial } from "./materials";
 import { between, clamp, hump, paws, smooth, Spring, TAU } from "./motion";
 import { makeCookie, makeLaptop, makeMoth } from "./props";
 
@@ -46,7 +46,19 @@ const SIT = { drop: 0.05, back: 0.10, recline: 0.30, hunch: 0.22, legs: -1.30, s
 const CHAIN = [["hips"], ["spine", "hips"], ["chest", "spine"], ["head", "chest"]];
 for (const side of ["L", "R"]) CHAIN.push([`arm${side}`, "chest"], [`fore${side}`, `arm${side}`], [`hand${side}`, `fore${side}`]);
 const axis2 = (angle) => flat.setFromAxisAngle(X, angle);
+const GAPE = 0.42; // he is sculpted mid-yawn; this turn of the jaw shuts it (see sculpt.py)
+const TONGUE = new THREE.Vector3(0, -Math.sin(GAPE), Math.cos(GAPE)); // straight ahead, along his lower jaw
 const SHELLS = { face: 22, tail: 20, body: 18, hands: 5 };
+
+/** The triangles of his face that can grow fur: everything but the inside of his mouth. */
+function outsideOnly({ index, attributes: { uv } }) {
+  const keep = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const tri = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (tri.some((v) => uv.getX(v) < 0.56)) keep.push(...tri);
+  }
+  return new THREE.Uint32BufferAttribute(keep, 1);
+}
 
 export class Packet {
   static async load(url = PACKET_URL) {
@@ -60,7 +72,7 @@ export class Packet {
     this.rest = {};
     this.face = { uOpen: { value: 0 }, uSmile: { value: 0.6 }, uSat: { value: 0 }, uTuck: { value: 0 }, uDrag: { value: new THREE.Vector3() } };
     this.tailDrag = { ...this.face, uDrag: { value: new THREE.Vector3() } };
-    this.gaze = { uGaze: { value: new THREE.Vector3(0, 0, 1) }, uPupil: { value: 0.36 } };
+    this.gaze = { uGaze: { value: new THREE.Vector3(0, 0, 1) }, uPupil: { value: 0.36 }, uScreen: { value: 0 } };
     this.shells = [];
     this.dress(scene);
     this.addEyes();
@@ -110,7 +122,7 @@ export class Packet {
         // The hairs: one mesh drawn many times over, each copy a little further out.
         const n = SHELLS[mesh.name];
         const geo = new THREE.InstancedBufferGeometry();
-        geo.index = mesh.geometry.index;
+        geo.index = kind === "head" ? outsideOnly(mesh.geometry) : mesh.geometry.index;
         geo.attributes = mesh.geometry.attributes;
         geo.instanceCount = n;
         const fur = new THREE.SkinnedMesh(geo, furMaterial(kind, n, uniforms));
@@ -121,9 +133,9 @@ export class Packet {
         this.shells.push(fur);
       } else if (mesh.name === "hoodie") mesh.material = clothMaterial("#6f0a11", true);
       else if (mesh.name === "strings") mesh.material = clothMaterial("#fbf6ee");
-      else if (mesh.name === "nose") {
-        mesh.material = new THREE.MeshPhysicalMaterial({ color: "#15100f", roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25 });
-      }
+      else if (mesh.name === "nose") mesh.material = noseMaterial();
+      else if (mesh.name === "tongue") mesh.material = tongueMaterial();
+      else if (mesh.name === "teeth") mesh.material = new THREE.MeshStandardMaterial({ color: "#c9bda4", roughness: 0.4 });
     }
   }
 
@@ -133,9 +145,13 @@ export class Packet {
     // Upper lid and lower lid: caps a hair larger than the eye that swing over it.
     const lid = new THREE.SphereGeometry(R * 1.05, 32, 16, 0, TAU, 0, Math.PI / 2);
     const eye = eyeMaterial(this.gaze);
-    const skin = new THREE.MeshStandardMaterial({ color: "#1c1512", roughness: 0.9, side: THREE.DoubleSide });
+    const skin = lidMaterial();
     // The line along the edge of the upper lid; it is what you see when he shuts his eyes.
     const lash = new THREE.TorusGeometry(R * 1.045, R * 0.05, 8, 40);
+    // Along the lower lid runs a bare dark rim, and inside it the thin wet line where tears gather.
+    const rim = new THREE.MeshStandardMaterial({ color: "#241c1a", roughness: 0.45 });
+    const tear = new THREE.TorusGeometry(R * 1.012, R * 0.020, 6, 40);
+    const wet = new THREE.MeshPhysicalMaterial({ color: "#4a3a36", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
     const ink = this.ink = new THREE.MeshStandardMaterial({ color: LASH, roughness: 0.8 });
     this.eyes = [1, -1].map((side) => {
       const g = new THREE.Group();
@@ -146,6 +162,10 @@ export class Packet {
       const line = new THREE.Mesh(lash, ink);
       line.rotation.x = Math.PI / 2;
       upper.add(line);
+      const edge = new THREE.Mesh(lash, rim), film = new THREE.Mesh(tear, wet);
+      edge.rotation.x = film.rotation.x = Math.PI / 2;
+      film.position.y = -R * 0.045; // the lower lid is an upside-down cap, so this is up
+      lower.add(edge, film);
       const globe = new THREE.Mesh(ball, eye);
       g.add(globe, upper, lower);
       this.bones.head.add(g);
@@ -232,6 +252,7 @@ export class Packet {
       earL: new Spring(3.4, 0.28), earR: new Spring(3.1, 0.28), earTilt: new Spring(2.4, 0.5),
       whisk: new Spring(5, 0.25), strL: new Spring(1.9, 0.16), strR: new Spring(2.1, 0.16), strZ: new Spring(2.0, 0.18),
       wag: new Spring(1.2, 0.8),
+      lick: new Spring(4, 0.8), lickX: new Spring(4, 0.8), glow: new Spring(2, 1),
       sit: new Spring(1.5, 0.72), curl: new Spring(0.85, 0.85), turn: new Spring(1.0, 0.85), cross: new Spring(3, 0.8),
     });
     for (const side of ["L", "R"])
@@ -329,7 +350,7 @@ export class Packet {
       x: p.x, y: p.y, roll: 0, lean: 0, bodyYaw: 0, sway: Math.sin(t * 0.62) * 0.5,
       ...paws({ armX: -0.24, armZ: 0.68, foreX: -1.02, foreZ: 1.10, curl: 0.4 }),
       lid: 0, tilt: 0, low: 0, open: 0, smile: 0.55, pupil: 0.62, ears: 0, wag: 0.12 + Math.min(p.speed, 3) * 0.12,
-      sit: 0, curl: 0, turn: 0, heed: 1, cross: 0, gripL: null, gripR: null, thumpR: 0,
+      sit: 0, curl: 0, turn: 0, heed: 1, cross: 0, lick: 0, lickX: 0, glow: 0, gripL: null, gripR: null, thumpR: 0,
     };
     for (const [side, k] of [["L", 0], ["R", 2.3]]) {
       want[`armX${side}`] += 0.07 * Math.sin(t * 0.83 + k) + 0.04 * Math.sin(t * 1.9 + k * 2);
@@ -441,6 +462,9 @@ export class Packet {
     s.lidLow.to(shut ? 0.45 : want.low, dt);
     s.open.to(want.open, dt);
     s.smile.to(want.smile, dt);
+    s.lick.to(want.lick, dt);
+    s.lickX.to(want.lickX, dt);
+    s.glow.to(want.glow, dt);
     s.pupil.to(want.pupil, dt);
 
     // Loose parts are pushed around by the rest of him.
@@ -590,12 +614,19 @@ export class Packet {
 
     this.face.uSat.value = clamp(Math.max(sit, curl), 0, 1);
     this.face.uTuck.value = curl;
-    this.face.uOpen.value = clamp(s.open.x, 0, 1.1);
+    const open = (this.face.uOpen.value = clamp(s.open.x, 0, 1.1));
+    b.jaw.rotation.x = GAPE * (open * 1.1 - 1.1); // a touch past shut, so his lips press together
+    // his tongue slides out past his teeth, then curls up over his lip
+    const lick = clamp(s.lick.x, 0, 1.1);
+    b.blep.position.copy(rest.blep).addScaledVector(TONGUE, lick * 0.085);
+    b.blep.rotation.y = s.lickX.x * 0.30 * lick;
+    b.lick.rotation.set(-1.25 * lick, s.lickX.x * 0.5 * lick, 0);
     this.face.uSmile.value = s.smile.x;
     this.face.uDrag.value.set(clamp(-s.yaw.v * 0.12, -0.8, 0.8), clamp(-this.vy * 0.25, -0.9, 0.9), 0);
     this.tailDrag.uDrag.value.set(0, clamp(-this.vy * 0.25, -0.9, 0.9), 0);
     this.gaze.uGaze.value.set(s.eyeX.x, -s.eyeY.x, 1).normalize();
     this.gaze.uPupil.value = s.pupil.x;
+    this.gaze.uScreen.value = clamp(s.glow.x, 0, 1);
     // Shut lids sink back a little, and their edge lightens so the closed line shows in the mask.
     const closed = smooth(0.55, 0.95, s.lidTop.x);
     this.ink.color.copy(LASH).lerp(LASH_SHUT, closed);
@@ -604,7 +635,7 @@ export class Packet {
       // 0 = tucked away above, 1 = closed
       e.upper.rotation.x = -0.77 + clamp(s.lidTop.x, -0.4, 1.1) * 1.12;
       e.upper.rotation.z = s.lidTilt.x * e.side;
-      e.lower.rotation.x = Math.PI + 0.78 - s.lidLow.x * 0.9;
+      e.lower.rotation.x = Math.PI + 0.64 - s.lidLow.x * 0.76;
       e.ball.rotation.y = -e.side * s.cross.x;
     }
     if (this.act) ACTS[this.act.name].hold?.(this, t - this.act.at, this.act.end - t);

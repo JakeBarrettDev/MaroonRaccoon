@@ -22,6 +22,10 @@ To rebuild him:
 The markings in `materials.js` are placed by position, so if you move his eyes or
 muzzle in `sculpt.py`, move the matching numbers there too.
 
+His mouth is sculpted open, mid-yawn, so its inside is real. The website shuts it by turning
+the `jaw` bone up by `GAPE`, which has the same value in `sculpt.py` and `Packet.js`: change
+both together. His tongue has two bones, `blep` (slides out) and `lick` (curls the tip).
+
 His proportions follow a real raccoon standing on its hind legs: small head, heavy
 pear-shaped body, slim arms, long feet. Earlier versions had a big cartoon head with
 realistic parts on it, and that looked frightening. If you change him, start from photos.
