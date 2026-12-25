@@ -118,6 +118,7 @@ export default function PacketScene({ onReady, onError }) {
       renderer.setSize(w, h, false);
       camera.aspect = boxW / boxH;
       camera.setViewOffset(boxW, boxH, -SPILL.side * boxW, -SPILL.top * boxH, w, h);
+      if (packet) renderer.render(scene, camera); // resizing wipes the canvas, so redraw before anyone sees it empty
     };
     const sizes = new ResizeObserver(resize);
     sizes.observe(wrap);
