@@ -78,7 +78,7 @@ export default function PacketHero() {
       {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise */}
       <img
         src="/brand/raccoon.svg"
-        alt={mode === "ready" ? "Packet, the Maroon Raccoon mascot, standing in front of the moon" : "The Maroon Raccoon logo: a raccoon leaping over a hill"}
+        alt={mode === "ready" ? "Packet, the Maroon Raccoon mascot, in a maroon hoodie in front of the moon" : "The Maroon Raccoon logo: a raccoon leaping over a hill"}
         width={666}
         height={426}
         className="stage-raccoon"

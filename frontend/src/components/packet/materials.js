@@ -102,19 +102,35 @@ const TAIL_COLOR = /* glsl */ `
     return mix(vec4(mix(uCoat, uWhite, 0.30), 0.7), vec4(uDark * 1.15, 0.1), dark);
   }
 `;
+// uSat: 1 when he is off his feet, so his thighs come up over the hem and his soles show.
+// uTuck: 1 when he is curled up, which draws his waist in so it stays inside the hoodie.
 const BODY_LENGTH = /* glsl */ `
+  uniform float uSat, uTuck;
   float furLength(vec3 p) {
     float len = 0.082 * smoothstep(0.10, 0.34, p.y);
     len = max(len, 0.018 * smoothstep(0.02, 0.06, p.y));
-    return len * (1.0 - 0.92 * smoothstep(0.62, 0.70, p.y)); // nothing pokes through the hoodie
+    float hem = 0.62 + 0.12 * (uSat - uTuck) * smoothstep(0.02, 0.20, p.z);
+    return len * (1.0 - 0.97 * smoothstep(hem, hem + 0.08, p.y)); // nothing pokes through the hoodie
   }
 `;
 const BODY_COLOR = /* glsl */ `
-  uniform vec3 uCoat, uRusset, uDark, uWhite;
+  uniform vec3 uCoat, uRusset, uDark, uWhite, uPad;
+  uniform float uSat, uTuck;
   vec4 furColor(vec3 p, float along, float wob) {
     float belly = smoothstep(0.10, 0.38, p.z) * (1.0 - smoothstep(0.10, 0.27, abs(p.x) + wob)) * smoothstep(0.16, 0.3, p.y);
     vec4 c = mix(vec4(uCoat, 1.0), vec4(mix(uCoat, uWhite, 0.55), 0.5), belly);
-    return mix(vec4(mix(uDark, uCoat, 0.42), 0.2), c, smoothstep(0.09, 0.26, p.y + wob)); // darker feet
+    c = mix(vec4(mix(uDark, uCoat, 0.42), 0.2), c, smoothstep(0.09, 0.26, p.y + wob)); // darker feet
+    c.a *= 1.0 - 0.85 * smoothstep(0.54, 0.64, p.y);
+    // bare soles, with a pad for the heel, one for the ball of the foot, and five toes
+    float mx = abs(p.x);
+    float pad = min(ell(vec2(mx, p.z), vec2(0.330, -0.055), vec2(0.040, 0.060)), ell(vec2(mx, p.z), vec2(0.360, 0.275), vec2(0.062, 0.060)));
+    pad = min(pad, length(vec2(mx, p.z) - vec2(0.300, 0.395)) - 0.018);
+    pad = min(pad, length(vec2(mx, p.z) - vec2(0.338, 0.428)) - 0.018);
+    pad = min(pad, length(vec2(mx, p.z) - vec2(0.378, 0.432)) - 0.018);
+    pad = min(pad, length(vec2(mx, p.z) - vec2(0.414, 0.412)) - 0.018);
+    pad = min(pad, length(vec2(mx, p.z) - vec2(0.442, 0.374)) - 0.016);
+    vec4 sole = vec4(mix(uPad, uWhite * vec3(0.72, 0.52, 0.47), 0.62 * (1.0 - smoothstep(-0.006, 0.006, pad))), 0.0);
+    return mix(sole, c, max(smoothstep(0.022, 0.034, p.y), uTuck));
   }
 `;
 const HAND_LENGTH = /* glsl */ `
@@ -173,6 +189,7 @@ export function furMaterial(kind, shells, uniforms) {
         float jaw = smoothstep(0.26, 0.46, p.z) * (1.0 - smoothstep(0.09, 0.17, abs(p.x))) * smoothstep(0.0, 0.02, lipY(abs(p.x)) - p.y);
         transformed.y -= uOpen * 0.040 * jaw;
         transformed.z -= uOpen * 0.012 * jaw;` : ""}
+        ${kind === "body" ? "transformed -= normal * uTuck * 0.075 * smoothstep(0.56, 0.68, p.y);" : ""}
         vec3 comb = ${k.comb} + uDrag;
         comb -= normal * dot(comb, normal);
         transformed += (normal * vShell * (1.0 - 0.28 * vShell) + comb * vShell * vShell * 0.75) * vLen;`);
@@ -197,6 +214,7 @@ export function furMaterial(kind, shells, uniforms) {
         }
         float wob = (vnoise(vRest * 46.0) - 0.5) * 0.034 * clamp(vLen / 0.05, 0.15, 1.0);
         vec4 painted = furColor(vRest, vUv2.x, wob);
+        painted.a *= smoothstep(0.006, 0.020, vLen); // bare skin is plain
         vec3 fur = painted.rgb;
         // The grizzle: each coat hair is dark at the root, pale further up, and some end in black.
         float pick = vnoise(sp * ${(k.density * 2.1).toFixed(1)} + 31.0);
@@ -206,7 +224,7 @@ export function furMaterial(kind, shells, uniforms) {
         // roots sit in shade, tips catch the light; no two hairs match exactly
         float depth = vLen > 0.010 ? mix(0.52, 1.10, pow(vShell, 0.8)) : 1.0;
         fur *= depth * (0.84 + 0.32 * fine) * (0.86 + 0.28 * vnoise(vRest * 5.0 + 3.0));
-        fur *= mix(0.34, 1.0, vUv2.y);
+        fur *= mix(0.34, 1.0, ${kind === "body" ? "mix(vUv2.y, 1.0, uSat * 0.85 * (1.0 - smoothstep(0.10, 0.45, vRest.y)))" : "vUv2.y"});
         ${kind === "head" ? `
         float mx = abs(vRest.x);
         float ly = lipY(mx);

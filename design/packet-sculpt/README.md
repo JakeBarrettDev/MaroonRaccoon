@@ -7,7 +7,11 @@ shaders colour him in.
 - **His shape and skeleton:** `sculpt.py` (needs Python with `numpy`)
 - **Shrinking the file for the web:** `compress.mjs` (the packages it needs are listed at the top)
 - **His colours, fur, eyes and mouth:** `frontend/src/components/packet/materials.js`
-- **How he moves and his tricks:** `frontend/src/components/packet/Packet.js`
+- **How he moves, sits, curls up and fidgets:** `frontend/src/components/packet/Packet.js`
+- **His tricks and idle habits (laptop, cookie, moth, naps):** `frontend/src/components/packet/acts.js`.
+  `IDLE` is the order he does them in when left alone, `TAPS` is what each tap brings.
+- **How his paws reach for things:** `frontend/src/components/packet/arm.js`
+- **The laptop, cookie and moth themselves:** `frontend/src/components/packet/props.js`
 - **Lighting, camera and speed control:** `frontend/src/components/PacketScene.jsx`
 
 To rebuild him:

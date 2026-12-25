@@ -131,7 +131,8 @@ export default function PacketScene({ onReady, onError }) {
       last = now;
       packet.update(Math.min(gap / 1000, 0.05));
       shadow.material.uniforms.uFade.value = 1 / (1 + packet.y * 2.2);
-      shadow.scale.setScalar(1 + packet.y * 0.35);
+      const low = packet.s.curl.x; // lying down he covers more of the ground
+      shadow.scale.set(1 + packet.y * 0.35 + low * 0.45, 1 + packet.y * 0.35 + low * 0.25, 1);
       renderer.render(scene, camera);
 
       if (gap > 200) return;
