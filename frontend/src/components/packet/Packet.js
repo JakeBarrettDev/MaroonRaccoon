@@ -192,6 +192,7 @@ export class Packet {
   }
 
   update(dt) {
+    if (!(dt > 0)) return; // two frames can share a timestamp, and the springs divide by dt
     // Fixed small steps keep the springs steady whatever the screen's frame rate.
     const steps = Math.max(1, Math.ceil(dt / 0.009));
     for (let i = 0; i < steps; i++) this.step(dt / steps);
