@@ -6,9 +6,9 @@ export const downloads = [
   {
     slug: "clawd-reminder",
     title: "Clawd Reminder",
-    version: "1.2.1",
+    version: "1.3.0",
     released: "December 2026",
-    status: "Version 1.2, tell me what breaks",
+    status: "Version 1.3, tell me what breaks",
     platforms: "Windows and Linux",
     price: "Free, no sign-up",
     license: "MIT licence",
@@ -39,25 +39,25 @@ export const downloads = [
       "It is free and it runs entirely on your own computer. It never runs Claude by itself unless you switch on a feature that says so. It does add a short note to the start of each session (see \"What it adds to a session\" below).",
     ],
 
-    // Built from the app's commit 22ed7e2, into public/downloads/clawd-reminder/.
+    // Built from the app's commit a344a5d, into public/downloads/clawd-reminder/.
     // The app's own updater reads version.json in that folder and downloads the zip,
     // so three things must always agree: the zip file, the sha256 here, and the
     // sha256 in version.json. Put a new zip up before version.json points at it.
     files: [
       {
         label: "Download the zip",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.2.1.zip",
-        name: "clawd-reminder-1.2.1.zip",
-        size: "709 KB",
-        sha256: "0ac01254434ed96f5717824370388cd20fc573faa1da8bc39690b5e6bd4dd964",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.3.0.zip",
+        name: "clawd-reminder-1.3.0.zip",
+        size: "742 KB",
+        sha256: "237dc3d8458d7edd9415543f23f344754400481edcafff324436fbe9650e59b5",
         note: "Windows and Linux",
       },
       {
         label: "Download the tar.gz",
-        file: "/downloads/clawd-reminder/clawd-reminder-1.2.1.tar.gz",
-        name: "clawd-reminder-1.2.1.tar.gz",
-        size: "690 KB",
-        sha256: "8989ec85616650978f326af0dd2e7fbabb7fab3d0c8cf2b5848f587138eb856a",
+        file: "/downloads/clawd-reminder/clawd-reminder-1.3.0.tar.gz",
+        name: "clawd-reminder-1.3.0.tar.gz",
+        size: "720 KB",
+        sha256: "85e46e3bd374a156bb8caf3c463d5e734216fb0010b06c3b4b814f2a385e18c7",
         note: "The same files, for Linux if you prefer",
       },
     ],
@@ -73,20 +73,20 @@ export const downloads = [
         caption: "Clawd on the dashboard, being patted for a finished session.",
       },
       {
-        src: "/ClawdReminderScreenshots/desktopClawd.png",
-        width: 300,
-        height: 301,
+        src: "/ClawdReminderScreenshots/helpers.png",
+        width: 280,
+        height: 292,
         pixelated: true,
-        alt: "A small Clawd sitting on the Windows desktop, with a tick and an hourglass beside him.",
-        caption: "Clawd on the Windows desktop: one session finished, one still working.",
+        alt: "Clawd in a red hat conducting eleven tiny Clawds at his feet: some read, some type, two run in wheels, one cooks. A small sign says 11.",
+        caption: "Clawd on the Windows desktop: two sessions working, with eleven helpers between them, each doing what that helper is doing. The projects are made up.",
       },
       {
         src: "/ClawdReminderScreenshots/house.png",
         wide: true,
         width: 1280,
         height: 720,
-        alt: "A pixel-art house at night with snow on the roof and a lit tree on the terrace. Clawd, in a red hat, sits on the sofa beside a sleeping cat; two made-up sessions are listed underneath.",
-        caption: "His house in December, for a spare screen or a screen saver. The projects are made up.",
+        alt: "A pixel-art house at night with snow on the roof, and a lit tree and a brass telescope on the terrace. Clawd, in a red hat, is by the sofa; eleven tiny Clawds read, type, search, cook and run in wheels around the house, and a counter on the wall says 11.",
+        caption: "His house in December, for a spare screen or a screen saver, with eleven helpers at work in it. The projects are made up.",
       },
     ],
 
@@ -95,7 +95,8 @@ export const downloads = [
       { name: "A dashboard", text: "Clawd, a list of your sessions grouped by what they need, where each project was left, and a jar for ideas to come back to." },
       { name: "Clawd in a terminal", text: "the same crab and two or three lines of status, for a spare terminal tab." },
       { name: "Clawd on the desktop (Windows and Linux)", text: "a small transparent Clawd that sits on your desktop and reacts as sessions work, finish or need you." },
-      { name: "A Clawd with things to do", text: "When it is quiet he potters: coffee (tea after 5 PM), a book, a guitar, knitting, a yo-yo, fishing, painting, a puzzle cube, explaining something to a rubber duck, and more, in a shuffled order so the same few do not keep coming round. Between them he fidgets. While a session works he acts out what it is doing. Two minutes after a session finishes, the green glow goes on saying \"done\" and he goes back to pottering." },
+      { name: "A Clawd with things to do", text: "When it is quiet he potters: coffee (tea after 5 PM), a book, a guitar, knitting, a yo-yo, fishing, painting, a puzzle cube, a hula hoop, a barbell, a row of dominoes, a jack-in-the-box, a magic trick that works on the second try, the sky through a telescope after 7 PM, explaining something to a rubber duck, and more, in a shuffled order so the same few do not keep coming round. Between them he fidgets. While a session works he acts out what it is doing. Two minutes after a session finishes, the green glow goes on saying \"done\" and he goes back to pottering." },
+      { name: "His helpers", text: "When a session has helpers (subagents) at work, each one is a tiny Clawd at the feet of the Windows desktop Clawd, doing what that helper is doing: a book for reading, a laptop for writing, a wheel for a command. A small sign has the true number. In his house they spread out to where the work is done, and one that is waiting has a bath." },
       { name: "A house, for a screen you are not using", text: "\"Scene view\" in the dashboard's Settings (and the screen saver on Windows) shows where he lives. In winter there is snow on the roof, and in December a tree with a parcel for each project you worked on that month." },
       { name: "A guide", text: "\"Guide\" at the top of the dashboard says what every face, colour and list means." },
     ],
@@ -182,7 +183,7 @@ export const downloads = [
         {
           heading: "In the data folder, inside the ClawdReminder folder (made the first time the hub runs):",
           items: [
-            { name: "sessions.json", text: "your sessions. For each: its project folder's name, the name the session goes by in Claude Code, which computer it is on, whether it is working, waiting or finished, Claude Code's own notice if there is one (\"Claude needs your permission to use Bash\"), and a few words on what it is doing: the name of a file being edited, or a command's own description (its first few words if it has none)." },
+            { name: "sessions.json", text: "your sessions. For each: its project folder's name, the name the session goes by in Claude Code, which computer it is on, whether it is working, waiting or finished, Claude Code's own notice if there is one (\"Claude needs your permission to use Bash\"), and a few words on what it is doing: the name of a file being edited, or a command's own description (its first few words if it has none). For its helpers (subagents), how many are at work and what kind of thing each is doing (reading, writing, a command), with the id Claude Code gave it." },
             { name: "recap.json", text: "a log of the last 48 hours: the time, the project and the kind of each step (a prompt was sent, a file was edited, a command was run, a turn finished), with the same few words. It also holds where each session's transcript file is on this computer: the path, not the contents." },
             { name: "keepsakes.json", text: "what builds up over time. Notes that sessions leave (where a project stands, what was not checked, build-log lines, things worth knowing, corrections, headlines); your \"For later\" jar; your answers to the questions Clawd asks; how many times you have patted him; for each project, when it was first and last worked on, and which computer it was last on with its git branch and how many files were not committed and commits not pushed." },
             { name: "appreciation-log.jsonl and pending.json", text: "each pat: when, and which session it was for. pending.json holds a pat until that session has been told (see \"What it adds to a session\")." },
@@ -218,6 +219,7 @@ export const downloads = [
       ],
       after: [
         "The desktop Clawd on Windows looks every five seconds at which programs are running and at the titles of open windows, only to notice a music player and whether Claude Code is the window in front. None of it is written down, and none of it leaves the computer.",
+        "To count helpers, the hook looks in the folder where Claude Code keeps a session's own records on this computer: which helpers have a file there, when it was last written, and whether Claude Code has marked it finished. When a helper stops, it also searches that helper's file for the ids of commands still running, and with a Claude Code too old to mark them, it reads the end of the file to see whether it was a last word. Only the ids, the times and the kind of work are passed on, never the text.",
         "Your prompts and Claude's replies are not recorded. The one exception is the written recap, which is off unless you switch it on: it reads short excerpts of this computer's own session transcripts to write its summary.",
         "By default the hub answers only this computer. Letting a phone or another computer at home see it is a setting (\"lan\": true in config.json), and those devices must present a key.",
       ],
@@ -237,9 +239,10 @@ export const downloads = [
       "It has run on my Windows PC, and on Linux without a desktop (the hub, the hooks with hand-made events, and the tests). Not yet tried: a real Claude Code session on Linux, macOS.",
       "The switches in the dashboard's Settings have not all been clicked since the layout changed.",
       "Set-up has been run from start to finish, and taken out again, in a clean Linux container and on a Windows PC under an empty profile. Nobody but me has yet done it on a computer of their own.",
+      "New in 1.3: the helpers are counted from what Claude Code writes down, which it can change. Checked against real sessions on Windows with Claude Code 2.1.358; before about 2.1.308 it marks no helper as finished, and what is done instead has been tried on old records, not on a running old version. Helpers started by a workflow have not been watched. The Linux desktop Clawd gives their number in the line under him, and does not draw them.",
       "New in 1.2: the page set-up offers when Python is missing has not been seen on a PC without Python, and the New Year fireworks have only been seen with the date set by hand.",
       "The Linux desktop Clawd (new in 1.1) has not been run on a real Linux desktop; see its section above.",
-      "The fidgets, the newest things to do and the second takes while working are drawn in the Pixel style only (the default). They have been checked as still pictures, and the order he does things in by a simulated twenty minutes; nobody has yet watched them all in motion. The terminal Clawd has none of them.",
+      "The fidgets, the newest things to do and the second takes while working are drawn in the Pixel style only (the default). They have been checked as still pictures (the newest also as a short recording), and the order he does things in by a simulated twenty minutes; nobody has yet watched them all on a real desktop. The terminal Clawd has none of them.",
     ],
 
     // From the README's "Update it".

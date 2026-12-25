@@ -14,6 +14,7 @@ const DEFAULT_SCENES = [
   { mood: "Attention", idle: "None", label: "Needs you", seconds: 7 },
   { mood: "Done", idle: "None", label: "Finished", seconds: 7 },
   { mood: "Ambient", idle: "Guitar", label: "Calm", seconds: 12 },
+  { mood: "Ambient", idle: "Magic", label: "Calm", seconds: 12 },
   { mood: "Sleepy", idle: "None", label: "Asleep", seconds: 7 },
 ];
 

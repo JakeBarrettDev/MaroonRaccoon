@@ -1,4 +1,4 @@
-{"version": "1.2.1",
- "url": "https://maroonraccoon.dev/downloads/clawd-reminder/clawd-reminder-1.2.1.zip",
- "sha256": "0ac01254434ed96f5717824370388cd20fc573faa1da8bc39690b5e6bd4dd964",
- "notes": "An easier set-up with a check that it works, a guide on the dashboard, winter at Clawd's house, and a desktop Clawd that uses far less of your processor."}
+{"version": "1.3.0",
+ "url": "https://maroonraccoon.dev/downloads/clawd-reminder/clawd-reminder-1.3.0.zip",
+ "sha256": "237dc3d8458d7edd9415543f23f344754400481edcafff324436fbe9650e59b5",
+ "notes": "Your helpers (subagents), counted exactly: each one is a tiny Clawd doing what that helper is doing, on the desktop and in his house. A proper telescope, and five new things for him to do."}

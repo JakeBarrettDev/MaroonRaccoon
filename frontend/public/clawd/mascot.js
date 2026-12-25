@@ -1,6 +1,6 @@
 /*
- * Clawd's drawing code, copied unchanged from Clawd Reminder 1.2.1
- * (dashboard/index.html, from "const MOODS" to the end of "const Mascot", app commit 22ed7e2).
+ * Clawd's drawing code, copied unchanged from Clawd Reminder 1.3.0
+ * (dashboard/index.html, from "const MOODS" to the end of "const Mascot", and "const Tiny", app commit a344a5d).
  * MIT licence, Copyright (c) 2026 Maroon Raccoon. Clawd himself belongs to Anthropic; this is an unofficial fan project.
  *
  * Do not edit by hand. To update, copy the same block from the app again and keep the
@@ -14,7 +14,8 @@ const IDLES = ['None', 'Stretch', 'Guitar', 'Coffee', 'Book', 'Laptop', 'March',
   'Duck', 'Fish', 'Telescope', 'Easel', 'Cube', 'Sweep', 'Boat',          // Pixel only, like everything below
   'Tap', 'Claw', 'Tilt', 'Sneeze', 'Nod',                                 // fidgets: a second or two, between things
   'Write', 'Globe', 'Gift',                                               // an entry for the Inkwell; a snow globe; a parcel he should not be shaking
-  'Hourglass', 'Search', 'Ponder'];                                       // second takes on waiting, searching and thinking
+  'Hourglass', 'Search', 'Ponder',                                        // second takes on waiting, searching and thinking
+  'Hoop', 'Lift', 'Magic', 'Jack', 'Domino'];                             // a hula hoop, the big weights, a hat with something in it, a jack-in-the-box, a row of dominoes
 const STYLES = ['Rounded', 'Pixel', 'Stitched', 'Outline', 'ThreeD', 'Blocky3D'];
 
 // ====================================================================================
@@ -146,6 +147,8 @@ const Mascot = (() => {
     return (abs(v % 1) === 0.5 && r % 2 !== 0) ? r - 1 : r;
   }
   function Snap(v) { return round(v / P) * P; }
+  const cos = Math.cos;
+  function Snap5(v) { return Math.floor(v / 5 + 0.5) * 5; }
 
   function GlowColor(m) {
     switch (m) {
@@ -524,7 +527,7 @@ const Mascot = (() => {
   }
 
   function Sipping(it) { return it % 6.0 > 4.2; }
-  function SideView(idle, it) { return (idle === 'Laptop' && it > 1.0 && it < 14.4) || idle === 'Easel' || idle === 'Sweep'; }
+  function SideView(idle, it) { return (idle === 'Laptop' && it > 1.0 && it < 14.4) || idle === 'Easel' || idle === 'Sweep' || idle === 'Telescope'; }
   // Fidgets are small things done where he stands. They are not a change of activity: no settle before or after.
   function Fidget(idle) { return idle === 'Tap' || idle === 'Claw' || idle === 'Tilt' || idle === 'Sneeze' || idle === 'Nod'; }
   // Typing has two breaks in each round of it: hands off the keys and eyes up, thinking; and a quick run of keys, pleased.
@@ -550,8 +553,8 @@ const Mascot = (() => {
     moodFrom: '', moodAt: -1e9, seen: -1e9, relaxed: false, relaxAt: -1e9 };
   // Things held in the right claw are reached for with that arm a pixel out and down; things held in both are met by
   // both claws coming together in front of him, empty, the frame before.
-  function FetchRight(a) { return a === 'Coffee' || a === 'Book' || a === 'Duck' || a === 'Fish' || a === 'Telescope' || a === 'Search' || a === 'Hourglass'; }
-  function FetchBoth(a) { return a === 'Cube' || a === 'Boat' || a === 'Knit' || a === 'Write' || a === 'Globe' || a === 'Gift'; }
+  function FetchRight(a) { return a === 'Coffee' || a === 'Book' || a === 'Duck' || a === 'Fish' || a === 'Search' || a === 'Hourglass'; }
+  function FetchBoth(a) { return a === 'Cube' || a === 'Boat' || a === 'Knit' || a === 'Write' || a === 'Globe' || a === 'Gift' || a === 'Jack'; }
   function FetchOut(a) { return FetchRight(a) || FetchBoth(a) || a === 'Think' ? FETCH : 0; }
   function FetchIn(a, it) { return a === 'Laptop' ? (it < 1.0 ? 2 * STEP : 0) : FetchOut(a); }      // no laptop to get out when he goes straight back to typing
   function Between(idle, mood, it) {
@@ -866,11 +869,36 @@ const Mascot = (() => {
       if (!bite && !landed) { forcedGaze = 6; forcedGazeY = 5; }
       upRight = landed; halfRight = it >= 16.4 && !landed;
     } else if (idle === 'Telescope') {
-      // Night only. One eye at the glass, the other shut, until something crosses the sky.
+      // Night only, turned to the telescope: one eye at the glass, the other shut, until somebody goes by out there.
       const seen = it > 12;
-      eyeMood = seen ? (it < 13.2 ? 'Attention' : 'Done') : 'Ambient';
-      forcedGaze = 6; forcedGazeY = -6; hideRight = true;
-      if (seen && it < 12.3) dy = pixel ? -10 : -6;
+      eyeMood = seen ? (it < 13.2 ? 'Attention' : 'Done') : 'Ambient'; hideLeft = true; hideRight = true;
+      if (seen && it < 12.3) dy = -P;
+    } else if (idle === 'Hoop') {
+      const on = it < 10, s = sin(it * 6.5);
+      eyeMood = on ? (it > 2 ? 'Done' : 'Ambient') : (it < 11 ? 'Attention' : (it < 12.6 ? 'Ambient' : 'Done'));
+      if (on) { upLeft = upRight = true; tilt = s > 0.35 ? P : (s < -0.35 ? -P : 0); } else if (it < 12.6) { forcedGaze = 0; forcedGazeY = 6; }
+    } else if (idle === 'Lift') {
+      eyeMood = it < 2.6 ? 'Ambient' : (it < 6.4 ? 'Sleepy' : (it < 7 ? 'Attention' : (it < 8 ? 'Sleepy' : (it < 10 ? 'Done' : (it < 10.9 ? 'Attention' : 'Done')))));
+      if (it < 2.6) { forcedGaze = it < 0.9 ? -6 : 6; forcedGazeY = 6; }
+      if (it > 1.5 && it < 10) { hideLeft = true; hideRight = true; }
+      if (it > 10.32 && it < 10.5) dy = -P;                                       // the floor jumps, and he with it
+      if (it > 11 && it < 13.5) { upLeft = sin(it * 2.4) > 0; upRight = !upLeft; }
+    } else if (idle === 'Magic') {
+      eyeMood = it > 9 ? (it < 9.5 ? 'Attention' : 'Done') : (it > 3.6 && it < 4.3 ? 'Attention' : 'Ambient'); hideRight = true;
+      if (it <= 9) { forcedGaze = it > 5.4 && it < 6.8 ? 0 : 6; forcedGazeY = it > 5.4 && it < 6.8 ? 0 : 5; }
+      if (it > 9.5 && it < 13) upLeft = sin(it * 8) > 0;
+    } else if (idle === 'Jack') {
+      const jump = it > 7 && it < 8.4;
+      eyeMood = jump ? 'Attention' : (it > 8.4 && it < 10.4 ? 'Done' : 'Ambient'); hideLeft = true; hideRight = !(it > 7 && it <= 10.4); upRight = jump;
+      if (it > 7 && it < 7.25) dy = -P;
+      if (it < 7 || it > 10.4) { forcedGaze = it > 11.8 ? (it < 12.4 ? -6 : 6) : 0; forcedGazeY = it > 11.8 ? 0 : 6; }
+    } else if (idle === 'Domino') {
+      const bell = DominoBell;
+      eyeMood = it > bell ? 'Done' : 'Ambient';
+      if (it < 5.5) { hideLeft = true; hideRight = true; forcedGaze = -8 + 16 * Math.min(1, it / 5.5); forcedGazeY = 6; }
+      else if (it < DominoAt) { forcedGaze = it < 6.2 ? 6 : -6; forcedGazeY = it < 6.2 ? 0 : 6; hideLeft = it > 6.9; }
+      else if (it <= bell) { hideLeft = it < 7.8; forcedGaze = -8 + 16 * (it - DominoAt) / (bell - DominoAt); forcedGazeY = 6; }
+      else if (it < bell + 1.6) { upLeft = upRight = true; if (it < bell + 0.25) dy = -P; }
     } else if (idle === 'Easel') {
       // Painting, turned to the easel: a look at the canvas, a look up at what he is painting, and a step back at the end.
       const back = it > 18;
@@ -945,7 +973,7 @@ const Mascot = (() => {
     if (idle === 'Laptop' && it > 0.15 && it < 0.55) closedEye = 1;
     if ((mood === 'Ambient' || relaxed) && idle === 'None' && t % 23.0 > 10 && t % 23.0 < 10.35) closedEye = 1;
     if (idle === 'Search') hiddenEye = 1;                                 // behind the glass, where DrawIdle draws it large
-    if (idle === 'Telescope') { hiddenEye = 1; if (it <= 12) closedEye = 0; }
+    if (idle === 'Telescope' && it <= 12) { hiddenEye = 0; closedEye = 1; }
 
     if (!pixel && (lean !== 0 || stretch !== 1)) {
       g.translate(120, 188);
@@ -1081,6 +1109,7 @@ const Mascot = (() => {
     g.translate(tilt, 0);   // a hat goes with the head it is on
     if (!(idle === 'Celebrate' && opts.celebrateKind === 4)) DrawOutfit(g, pixel, (pixel ? 50 : 34) + dy);
     g.restore();            // upright again
+    if (pixel && idle === 'Telescope') DrawSight(g, it);
     if (wearNow >= 1 && !opts.cover) DrawBoombox(g, pixel, t);
     if (idle === 'Celebrate') CelebrateExtras(g, it, pixel, (pixel ? 50 : 34) + dy);
     Marks(g, mood, t, dy, pixel, heart, sincePat);
@@ -1166,7 +1195,198 @@ const Mascot = (() => {
   }
 
   // The props for each activity, drawn over the body with the hands that hold them.
+  // The telescope and the newest things he does, Pixel only. The same, line for line, in ClawdReminder.cs (DrawLater).
+
+  // A tiny Clawd, u design units to a pixel, his body's top left corner at x, y.
+  function Small(g, act, a, seed, x, y, u, band) {
+    Tiny.draw((c, px, py, w, h) => Block(g, c, x + px * u, y + py * u, w * u, h * u), act, a, seed, { band });
+  }
+
+  // What he sees in the telescope, in a round picture at the right: in front of any hat, so it is drawn last.
+  function DrawSight(g, it) {
+    const deep = [150, 110, 50], brass = [214, 170, 80], steel = [158, 163, 174], iron = [70, 74, 88], yellow = [255, 210, 61], red = [232, 74, 84];
+    const X = 222, Y = 8, rim = [10, 20, 25, 30, 30, 35, 35, 35, 35, 30, 30, 25, 20, 10], hole = [10, 20, 25, 25, 30, 30, 30, 30, 25, 25, 20, 10];
+    for (let r = 0; r < 14; r++) Block(g, r < 5 ? brass : deep, X - rim[r], Y - 35 + r * 5, rim[r] * 2, 5);
+    for (let r = 0; r < 12; r++) Block(g, [18, 22, 52], X - hole[r], Y - 30 + r * 5, hole[r] * 2, 5);
+    const see = (c, x, y, w, h) => {              // kept inside the round of it, five units at a time
+      for (let v = y; v < y + h; v += 5) {
+        const r = Math.trunc((v + 30) / 5);
+        if (r < 0 || r > 11) continue;
+        const x0 = Math.max(x, -hole[r]), x1 = Math.min(x + w, hole[r]);
+        if (x1 > x0) Block(g, c, X + x0, Y + v, x1 - x0, 5);
+      }
+    };
+    for (let k = 0; k < 6; k++) if (sin(it * 2 + k * 1.9) > -0.5) see([220, 226, 250], [-20, 15, 20, -25, -5, 10][k], [-20, -25, 10, 10, 20, 15][k], 5, 5);
+    if (it < 2.4) { see([240, 200, 120, 70], -25, -20, 50, 40); see([240, 200, 120, 110], -15, -15, 30, 30); }         // not in focus yet
+    else if (it < 7) {
+      see([232, 176, 96], -10, -15, 20, 30); see([232, 176, 96], -15, -10, 30, 20); see([196, 134, 72], -15, -5, 30, 5); see([250, 206, 130], -10, -10, 10, 5);
+      see([252, 230, 170], -25, 5, 15, 5); see([252, 230, 170], -15, 0, 30, 5); see([252, 230, 170], 10, -5, 15, 5);
+    } else if (it < 11.4) {
+      const x = Snap(Math.max(0, 7.6 - it) * 80);
+      see([226, 226, 214], x - 15, -25, 30, 50); see([226, 226, 214], x - 25, -15, 50, 30); see([226, 226, 214], x - 20, -20, 40, 40);
+      see([190, 190, 182], x - 10, -15, 10, 10); see([190, 190, 182], x + 5, 0, 15, 10); see([190, 190, 182], x - 15, 10, 10, 5); see([206, 206, 196], x + 5, -20, 5, 5);
+    } else {
+      // Somebody going by, and they have seen him too.
+      const x = Snap(Math.max(-60, -60 * (12 - it) / 0.6 * (it < 12 ? 1 : 0))), y = sin(it * 2.4) > 0 ? 0 : 5;
+      see([150, 205, 255, 150], x - 10, y - 15, 20, 15);
+      if (it >= 12) {
+        const w = sin(it * 10) > 0;
+        Block(g, BodyColor, X - 7, Y + y - 10, 14, 10); Block(g, BodyColor, X + (w ? 7 : 6), Y + y - (w ? 14 : 10), 4, 6); Block(g, BodyColor, X - 10, Y + y - 7, 3, 4);
+        Block(g, EyeColor, X - 4, Y + y - 7, 2, 3); Block(g, EyeColor, X + 2, Y + y - 7, 2, 3);
+      }
+      see(steel, x - 20, y, 40, 5); see(iron, x - 25, y + 5, 50, 5); see(steel, x - 10, y + 10, 20, 5);
+      for (let k = 0; k < 4; k++) see((k + Math.trunc(it * 6)) % 2 === 0 ? yellow : red, x - 20 + k * 12, y + 5, 5, 5);
+    }
+  }
+
+  // How high the bar is, second by second, in Lift: on the floor, at his waist, at his chest, over his head, and dropped.
+  function BarAt(it) {
+    if (it < 2.6) return 160;
+    if (it < 4.4) return it < 2.75 ? 150 : 138;
+    if (it < 6.4) return it < 4.55 ? 125 : 112;
+    if (it < 10) return it < 6.52 ? 75 : 38;
+    const f = (it - 10) / 0.32;
+    return f < 1 ? Snap(38 + 122 * f * f) : (it > 10.42 && it < 10.56 ? 150 : 160);
+  }
+
+  const DominoN = 11, DominoAt = 7.4, DominoEach = 0.13, DominoBell = DominoAt + DominoN * DominoEach + 0.2;
+
+  function DrawLater(g, idle, it, dy, body, dark) {
+    const wood = [150, 100, 60], woodDark = [116, 76, 44], paper = [246, 244, 238], red = [232, 74, 84], blue = [84, 150, 230], yellow = [255, 210, 61], green = [98, 200, 110],
+      iron = [70, 74, 88], steel = [158, 163, 174];
+    if (idle === 'Telescope') {
+      // A proper one: brass, on three legs. One eye to it, and in the round picture at the right, what he is looking at.
+      const brass = [214, 170, 80], deep = [150, 110, 50], shine = [252, 226, 156], glass = [150, 205, 255], seen = it > 12;
+      for (let k = 0; k < 9; k++) { Block(g, wood, 40 - k * 4, 104 + k * 10, 8, k === 8 ? 6 : 10); Block(g, wood, 50 + k * 4, 104 + k * 10, 8, k === 8 ? 6 : 10); }
+      Block(g, woodDark, 45, 104, 8, 86); Block(g, iron, 40, 96, 18, 10); Block(g, iron, 45, 62, 8, 36);
+      // The tube is laid down in slices across it, so that its end is square: the eyepiece, the draw tube, the barrel, the hood, the lens.
+      for (let k = seen ? 2 : 0; k <= 18; k++) {
+        const n = k < 8 ? 1 : (k < 15 ? 2 : (k < 18 ? 3 : 2)), x = 88 - k * 5, y = 88 - k * 5;
+        for (let j = -n; j <= n; j++) {
+          const c = k < 3 ? iron : (k === 18 ? glass : (k === 7 || k === 15 ? shine : (j === -n ? deep : (j === n - 1 ? shine : brass))));
+          Block(g, c, x + j * 5, y - j * 5, 10, 5);
+        }
+      }
+      const hy = (it < 13.2 ? (it < 2.4 && sin(it * 9) > 0 ? 75 : 70) : (sin(it * 9) > 0 ? 40 : 55)) + dy;         // turning the focus; and at the end he waves back
+      Block(g, dark, 60, hy, 30, 30); Block(g, body, 65, hy + 5, 25, 20);
+      Sparkle(g, 60, -14, abs(sin(it * 1.3 + 1)) > 0.6 ? 9 : 4, 190); Sparkle(g, 150, -18, abs(sin(it * 2)) > 0.5 ? 9 : 4, 200);
+      return true;
+    }
+    if (idle === 'Hoop') {
+      // A hula hoop, round and round, until it is not.
+      const s = sin(it * 6.5), fall = it < 10 ? 0 : Math.min(1, (it - 10) / 0.9), turn = Math.trunc(it * 14);
+      const cx = 120 + Snap(-s * 10 * (1 - fall)), cy = 122 + (fall > 0 ? Snap(fall * fall * 60) : (sin(it * 6.5 + 1.2) > 0 ? 5 : 0)) + (fall < 1 ? dy : 0), ry = 18 - 6 * fall;
+      for (let i = 0; i < 72; i++) {
+        const a = i / 36 * PI, x = Snap5(cx + cos(a) * 105), y = Snap5(cy + sin(a) * ry);
+        if (sin(a) < 0 && abs(x - 120) < 82) continue;                       // behind him
+        Block(g, Math.trunc((i + (fall < 1 ? turn : 0)) % 72 / 6) % 2 === 0 ? red : yellow, x - 5, y - 5, 10, 10);
+      }
+      if (it > 2 && it < 10) for (let k = 0; k < 2; k++) {
+        const ph = (it * 1.1 + k * 0.5) % 1.0;
+        Block(g, [255, 255, 255, Math.trunc(200 * (1 - ph))], k === 0 ? 0 : 230, Snap(80 - ph * 40), 10, 5);       // the breeze of it
+      }
+      return true;
+    }
+    if (idle === 'Lift') {
+      // The big one. To his waist, to his chest, over his head, and then he lets go of it.
+      const y = BarAt(it), strain = it > 2.6 && it < 8, x = strain && sin(it * 44) > 0 ? 2 : 0, over = it >= 6.52 && it < 10, held = it > 1.5 && it < 10;
+      if (over) for (const ax of [14, 200]) { Block(g, body, ax, 44 + dy, 26, 56); Block(g, dark, ax, 90 + dy, 26, 10); }
+      Block(g, steel, -5 + x, y - 4 + dy * (held ? 1 : 0), 250, 8);
+      for (const e of [0, 1]) {
+        const px = (e === 0 ? -20 : 250) + x, inner = (e === 0 ? -10 : 240) + x, yy = y + dy * (held ? 1 : 0);
+        Block(g, iron, px, yy - 30, 10, 60); Block(g, red, inner, yy - 25, 10, 50); Block(g, [255, 140, 140], inner, yy - 25, 10, 5);
+      }
+      if (held && !over) { Block(g, dark, 45, y - 14 + dy, 30, 28); Block(g, dark, 165, y - 14 + dy, 30, 28); Block(g, body, 48, y - 11 + dy, 24, 18); Block(g, body, 168, y - 11 + dy, 24, 18); }
+      if (strain) for (let k = 0; k < 3; k++) {
+        const ph = (it * 1.6 + k / 3) % 1.0;
+        Block(g, [150, 205, 255, Math.trunc(230 * (1 - ph))], Snap((k === 1 ? 205 : 30 - k * 6) + (k === 1 ? ph * 24 : -ph * 24)), Snap(52 - sin(ph * PI) * 24 + ph * 20), 6, 8);
+      }
+      if (over && it > 8) { Sparkle(g, 120, 8, sin(it * 8) > 0 ? 9 : 5, 240); Sparkle(g, 60, -8, sin(it * 8) > 0 ? 5 : 9, 220); Sparkle(g, 180, -8, sin(it * 8 + 1) > 0 ? 9 : 5, 220); }
+      if (it > 10.32 && it < 11.2) {
+        const ph = (it - 10.32) / 0.88;
+        for (let k = 0; k < 4; k++) { const c = [210, 200, 190, Math.trunc(190 * (1 - ph))]; Block(g, c, Snap(10 - ph * 20 + k * 6), Snap(184 - ph * 20 - k * 6), 8, 8); Block(g, c, Snap(220 + ph * 20 - k * 6), Snap(184 - ph * 20 - k * 6), 8, 8); }
+      }
+      if (it > 11 && it < 13.5) Sparkle(g, sin(it * 2.4) > 0 ? 20 : 220, 44 + dy, 9, 230);
+      return true;
+    }
+    if (idle === 'Magic') {
+      // A tap on the hat, and flowers. That is not what he was after. Another go.
+      const silk = [40, 38, 50], seen = it > 9, again = it > 7 && it < 9;
+      const flowers = it > 3.6 && it < 6.8 ? Snap(Math.min(1, Math.min((it - 3.6) / 0.25, (6.8 - it) / 0.25)) * 50) : 0;
+      if (flowers > 0) {
+        for (let k = 0; k < 3; k++) {
+          const x = 208 + k * 14, y = 156 - flowers + (k === 1 ? -10 : 0), c = [red, yellow, [200, 130, 230]][k];
+          Block(g, green, x + 4, y + 10, 4, Math.max(0, 150 - y - 10)); Block(g, c, x, y, 12, 12); Block(g, c, x - 3, y + 3, 18, 6); Block(g, k === 1 ? wood : yellow, x + 3, y + 3, 6, 6);
+        }
+      }
+      if (it > 9.3) Small(g, it < 13 ? 'jump' : 'agent', it, 0, 212, 124, 4, blue);
+      Block(g, silk, 194, 148, 62, 8); Block(g, silk, 202, 156, 46, 34); Block(g, red, 202, 158, 46, 6); Block(g, [66, 62, 80], 202, 164, 6, 26);
+      // The arm with the wand: tapping the brim, and up in the air once it has worked.
+      const tap = seen ? 0 : (it > 1.4 && it < 3.6 ? (sin(it * 6) > 0 ? 10 : 0) : (again ? (sin(it * 14) > 0 ? 10 : 0) : 0)), ra = (seen ? 60 : 80) + tap + dy;
+      if (!seen) { Block(g, [30, 30, 36], 216, ra + 38, 5, 18); Block(g, paper, 216, ra + 54, 5, 6); }
+      else { Block(g, [30, 30, 36], 216, ra - 18, 5, 20); Block(g, paper, 216, ra - 24, 5, 6); Sparkle(g, 218, ra - 30, sin(it * 9) > 0 ? 9 : 5, 240); }
+      Block(g, body, 200, ra, 30, 40); Block(g, dark, 210, ra + 30, 20, 10);
+      if ((it > 1.8 && it < 3.9) || again) for (let k = 0; k < (again ? 5 : 3); k++) {
+        const ph = (it * 1.4 + k * 0.21) % 1.0;
+        Sparkle(g, Snap(200 + (k * 23) % 56), Snap(150 - ph * 40), ph < 0.5 ? 7 : 4, 230 * (1 - ph));
+      }
+      if (seen && it < 9.7) { const ph = (it - 9) / 0.7; for (let k = 0; k < 9; k++) Block(g, [246, 244, 238, Math.trunc(230 * (1 - ph))], Snap5(220 + cos(k * 0.7) * (8 + (18 + k % 3 * 7) * ph)), Snap5(134 + sin(k * 0.7) * (6 + (14 + k % 2 * 8) * ph)), 10, 10); }
+      return true;
+    }
+    if (idle === 'Jack') {
+      // Round goes the handle. He knows exactly what is going to happen, and it gets him every time.
+      const out = it > 7 && it < 11.2, press = it > 10.4 && it < 11.2, wind = it < 5.4 || (it > 6.4 && it < 7);
+      const bob = it < 9 ? (Math.trunc(it * 9) % 3 - 1) * 6 : 0, h = !out ? 0 : (it < 7.08 ? 14 : (press ? Snap5(32 * (11.2 - it) / 0.8) : 32 + bob));
+      if (h > 0) {
+        for (let k = 0; k * 8 < h; k++) Block(g, k % 2 === 0 ? steel : [200, 204, 214], 112 + (k % 2) * 4, 110 - k * 8 + dy, 14, 8);          // the spring
+        const y = 104 - h + dy;
+        Block(g, [252, 238, 218], 98, y - 14, 44, 26); Block(g, [252, 238, 218], 92, y - 6, 6, 10); Block(g, [252, 238, 218], 142, y - 6, 6, 10); Block(g, red, 116, y - 2, 8, 8);
+        Block(g, EyeColor, 106, y - 8, 6, 9); Block(g, EyeColor, 128, y - 8, 6, 9);
+        Block(g, blue, 98, y - 22, 22, 8); Block(g, yellow, 120, y - 22, 22, 8); Block(g, blue, 90, y - 30, 16, 10); Block(g, yellow, 134, y - 30, 16, 10);
+        Block(g, paper, 86, y - 24, 8, 8); Block(g, paper, 146, y - 24, 8, 8);
+      }
+      Block(g, red, 92, 110 + dy, 56, 44); Block(g, yellow, 92, 110 + dy, 56, 6); Block(g, yellow, 92, 148 + dy, 56, 6); Block(g, [176, 48, 60], 142, 116 + dy, 6, 32);
+      Block(g, yellow, 114, 124 + dy, 10, 16); Block(g, yellow, 108, 129 + dy, 22, 6);                       // a star on the front
+      if (out) Block(g, [176, 48, 60], 84, 100 + dy, 8, 14); else Block(g, [176, 48, 60], 90, 104 + dy, 60, 6);      // the lid
+      const a = wind ? it * 7 : 0, cy = 130 + Snap5(sin(a) * 12) + dy, cx = 156 + Snap5(cos(a) * 5);
+      Block(g, steel, 148, 129 + dy, 12, 6); Block(g, steel, 154, Math.min(cy, 130 + dy), 6, abs(cy - 130 - dy) + 6);
+      Block(g, dark, 62, 118 + dy, 32, 30); Block(g, body, 64, 121 + dy, 24, 20);
+      if (press) { Block(g, dark, 106, 66 + dy + (32 - h), 30, 26); }
+      else if (!out) { Block(g, dark, cx - 2, cy - 12, 30, 28); Block(g, body, cx + 1, cy - 9, 22, 18); }
+      if (wind) for (let k = 0; k < 2; k++) {
+        const ph = (it * 0.7 + k * 0.5) % 1.0, x = Snap((k === 0 ? 30 : 196) + sin(ph * 6) * 6), y = Snap(100 - ph * 70), c = [255, 244, 200, Math.trunc(230 * (1 - ph))];
+        Block(g, c, x + 6, y, 4, 16); Block(g, c, x, y + 12, 8, 6); Block(g, c, x + 6, y, 10, 4);
+      }
+      return true;
+    }
+    if (idle === 'Domino') {
+      // One at a time, all along the floor; and then one small push.
+      const hues = [paper, blue, yellow, green, red], bell = DominoBell;
+      const n = Math.min(DominoN, Math.trunc(it / 0.5) + 1);
+      for (let i = 0; i < n; i++) {
+        const x = 6 + i * 20, f = (it - DominoAt - i * DominoEach) / 0.26, c = hues[i % 5], held = it < 5.5 && i === n - 1 && it % 0.5 < 0.3;
+        if (f < 0) { const y = 162 - (held ? 10 : 0); Block(g, c, x, y, 9, 28); Block(g, EyeColor, x, y + 13, 9, 2); Block(g, EyeColor, x + 3, y + 5, 3, 3); Block(g, EyeColor, x + 3, y + 19, 3, 3); }
+        else if (f < 0.5) for (let k = 0; k < 4; k++) Block(g, c, x + 3 + k * 3, 183 - k * 7, 9, 7);
+        else if (f < 1) for (let k = 0; k < 4; k++) Block(g, c, x + 5 + k * 6, 183 - k * 5, 9, 7);
+        else for (let k = 0; k < 4; k++) Block(g, c, x + 6 + k * 7, 183 - Math.trunc(k * 2.5), 9, 7);
+      }
+      // The bell at the end of the row.
+      const ring = it > bell && it < bell + 1.6, bx = ring && sin(it * 30) > 0 ? 3 : 0;
+      Block(g, woodDark, 230, 186, 28, 4); Block(g, yellow, 238 + bx, 160, 12, 6); Block(g, yellow, 234 + bx, 166, 20, 12); Block(g, yellow, 230 + bx, 178, 28, 6); Block(g, [255, 240, 170], 236 + bx, 167, 4, 9); Block(g, woodDark, 241 + bx, 184, 6, 4);
+      if (it < 5.5) { const x = 6 + (n - 1) * 20, y = it % 0.5 < 0.3 ? 134 : 124; Block(g, dark, x - 10, y, 30, 26); Block(g, body, x - 7, y + 3, 24, 16); }
+      else if (it > 6.9 && it < 7.8) { const x = it < DominoAt ? 0 : 6; Block(g, dark, x - 26, 148, 26, 26); Block(g, body, x - 26, 151, 22, 16); }
+      if (ring) { Sparkle(g, 226, 150, 9, 240); Sparkle(g, 256, 146, 5, 240); }
+      if (it > bell && it < bell + 2.4) for (let k = 0; k < 14; k++) {
+        const ph = (it - bell) / 2.4, x = 240 - (k * 37 % 200) * Math.min(1, ph * 2.4), y = 130 - sin(Math.min(1, ph * 1.5) * PI * 0.6) * (60 + k * 17 % 70) + ph * 90;
+        Block(g, hues[k % 5].concat(Math.trunc(255 * (1 - ph))), Snap5(x), Snap5(y), 5, 5);
+      }
+      return true;
+    }
+    return false;
+  }
+
   function DrawIdle(g, idle, it, dy, pixel, body, dark) {
+    if (pixel && DrawLater(g, idle, it, dy, body, dark)) return;
     if (idle === 'Laptop') {
       const metal = [158, 163, 174], lit = [150, 205, 255];
       if (!SideView(idle, it)) {
@@ -1700,22 +1920,6 @@ const Mascot = (() => {
         Block(g, [200, 225, 255], fx, fy + 16, 24, 5);
         Block(g, EyeColor, fx + 7, fy + 2, 5, 5);
       }
-    } else if (idle === 'Telescope') {
-      // A brass spyglass from his right eye up and away, the claw under it. Stars; and at twelve seconds, a falling one.
-      const brass = [214, 170, 80], deep = [150, 110, 50];
-      Block(g, body, 195, 84 + dy, 30, 36);
-      Block(g, deep, 160, 68 + dy, 26, 24);
-      Block(g, brass, 184, 56 + dy, 24, 24);
-      Block(g, deep, 206, 44 + dy, 22, 24);
-      Block(g, [150, 205, 255], 228, 42 + dy, 5, 22);
-      Sparkle(g, 226, 4, abs(sin(it * 2)) > 0.5 ? 9 : 4, 230);
-      Sparkle(g, 26, -8, abs(sin(it * 1.3 + 1)) > 0.6 ? 9 : 4, 190);
-      Sparkle(g, 150, -18, 4, 170);
-      if (it > 12 && it < 12.9) {
-        const ph = (it - 12) / 0.9, x = Snap(50 + ph * 150), y = Snap(-24 + ph * 30);
-        Block(g, [255, 244, 200], x, y, 10, 6);
-        Block(g, [255, 244, 200, 150], x - 14, y - 3, 14, 4); Block(g, [255, 244, 200, 70], x - 30, y - 6, 16, 3);
-      }
     } else if (idle === 'Easel') {
       // He is turned to it. The picture arrives a stroke at a time, and it is of himself.
       const back = it > 18, n = Math.min(7, Math.trunc(it / 2.3));
@@ -1907,12 +2111,176 @@ const Mascot = (() => {
   return { W, H, Draw, Fill, css, round, opts, CelebrateLength };
 })();
 
+// His tiny helpers, from further down the same file ("const Tiny").
+const Tiny = (() => {
+  const Body = [217, 119, 87], Eye = [42, 29, 23], White = [246, 244, 238], Grey = [150, 156, 170], Dark = [58, 62, 76], Wood = [150, 106, 66],
+    Gold = [240, 196, 84], Glass = [150, 205, 255], Sheet = [238, 242, 250], Red = [222, 74, 74], Green = [96, 200, 120];
+  const sin = Math.sin, floor = Math.floor, abs = Math.abs;
+  const WheelRim = [[-2, -5], [-1, -6], [0, -7], [1, -7], [2, -7], [3, -7], [4, -7], [5, -7], [6, -7], [7, -6], [8, -5], [9, -4], [9, -3], [9, -2], [9, -1], [9, 0], [9, 1], [9, 2],
+    [8, 3], [7, 4], [6, 5], [5, 5], [4, 5], [3, 5], [2, 5], [1, 5], [0, 5], [-1, 4], [-2, 3], [-3, 2], [-3, 1], [-3, 0], [-3, -1], [-3, -2], [-3, -3], [-3, -4]];
+
+  // o: band (a colour, the project's), ghost (under a sheet), shade (0 to 1, darker)
+  function draw(put0, act, a, seed, o) {
+    o = o || {};
+    const k = o.shade === undefined ? 1 : o.shade;
+    const put = (c, x, y, w, h) => put0(k < 1 ? [Math.trunc(c[0] * k), Math.trunc(c[1] * k), Math.trunc(c[2] * k), c[3] === undefined ? 255 : c[3]] : c, x, y, w, h);
+    const p = a + seed * 0.37, tick = sin(p * 7) > 0;
+    let y = 0, x = 0, legs = 'stand', eyes = 'open', arms = 'down', look = 0;
+
+    // What is behind him.
+    if (act === 'run') {
+      y = -2;
+      const turn = floor(p * 14) % 36;
+      put(Dark, 2, 5, 3, 1); put(Dark, 0, 6, 7, 1);                                          // the stand
+      for (let i = 0; i < 36; i++) put((i + turn) % 6 === 0 ? White : Grey, WheelRim[i][0], WheelRim[i][1], 1, 1);
+      legs = 'run'; look = 1;
+    } else if (act === 'chute') {
+      const c = o.band || Red;
+      put(c, -1, -9, 9, 1); put(c, -3, -8, 13, 2); put(White, 0, -9, 2, 3); put(White, 5, -9, 2, 3);
+      put(White, -3, -6, 1, 1); put(White, 9, -6, 1, 1); put(White, -2, -5, 1, 2); put(White, 8, -5, 1, 2); put(White, -1, -3, 1, 2); put(White, 7, -3, 1, 2);
+      legs = tick ? 'left' : 'right'; arms = 'up';
+    } else if (act === 'jog') { legs = 'run'; look = 1; y = floor(p * 7) % 2 ? -1 : 0; }                    // a command, where there is no room for a wheel
+    else if (act === 'march') { legs = tick ? 'left' : 'right'; y = tick ? -1 : 0; }
+    else if (act === 'hop') { y = -floor(abs(sin(p * 5)) * 2.2); }
+    else if (act === 'sing') { y = -floor(abs(sin(a * Math.PI / 1.2 + seed * 0.5)) * 2.2); arms = sin(a * Math.PI / 0.6) > 0 ? 'left' : 'right'; }
+    else if (act === 'write') { arms = tick ? 'left' : 'right'; look = 0; eyes = p % 3 < 2.6 ? 'low' : 'open'; legs = 'sit'; y = 1; }
+    else if (act === 'read') { eyes = 'low'; look = p % 1.6 < 0.8 ? 0 : 1; if (p % 6 > 5.5) eyes = 'shut'; }
+    else if (act === 'search') { const s = sin(p * 1.4); x = floor(s * 3 + 0.5); look = sin(p * 1.4 + 1.57) > 0 ? 1 : 0; legs = abs(sin(p * 1.4 + 1.57)) > 0.4 ? (tick ? 'left' : 'right') : 'stand'; }
+    else if (act === 'web') { look = 1; eyes = 'open'; }
+    else if (act === 'tool') { arms = 'left'; }
+    else if (act === 'agent') { arms = tick ? 'left' : 'right'; y = sin(p * 3.5) > 0.6 ? -1 : 0; }
+    else if (act === 'wait') { eyes = 'shut'; legs = 'sit'; y = 2; arms = 'none'; }
+    else if (act === 'cheer' || act === 'jump') { const j = a % 0.5 / 0.5; y = -floor(sin(j * Math.PI) * 4 + 0.5); arms = 'up'; eyes = 'glad'; }
+    else if (act === 'hold') { arms = 'up'; }
+    else if (act === 'think') {
+      const way = seed % 4;
+      if (way === 1) { const s = p % 1; y = s < 0.5 ? -floor(sin(s * 2 * Math.PI) * 3 + 0.5) : 0; }                          // skipping
+      else if (way === 2 && p % 8 > 5) legs = 'over';                                                                      // on his head for a while
+      else if (way === 3) { arms = tick ? 'left' : 'right'; look = tick ? 0 : 1; }                                         // juggling
+    }
+
+    if (legs === 'over') {
+      // Upside down: legs in the air, kicking.
+      const kick = tick ? 1 : 0;
+      put(Body, 1, 0 - kick + 1, 1, 2); put(Body, 2, 0 + kick, 1, 2); put(Body, 4, 0 - kick + 1, 1, 2); put(Body, 5, 0 + kick, 1, 2);
+      put(Body, 0, 2, 7, 4); put(Body, -1, 4, 1, 2); put(Body, 7, 4, 1, 2);
+      if (o.band) { put(o.band, 0, 5, 7, 1); put(o.band, 7, 5, 1, 1); }
+      put(Eye, 1, 4, 1, 1); put(Eye, 5, 4, 1, 1);
+      return;
+    }
+
+    // Him.
+    const blink = p % 3.7 < 0.12;
+    if (o.ghost) {
+      const wave = sin(p * 6) > 0;
+      if (act !== 'wait') { put(Body, x + 1, y + 5, 1, 1); put(Body, x + 5, y + 5, 1, 1); }
+      put(Sheet, x + 1, y - 2, 5, 1); put(Sheet, x, y - 1, 7, 6); put(Sheet, x - 1, y + 2, 1, 3); put(Sheet, x + 7, y + 2, 1, 3);
+      if (act !== 'wait') { put(Sheet, x - 1 + (wave ? 0 : 1), y + 5, 2, 1); put(Sheet, x + 3, y + 5, 1, 1); put(Sheet, x + 6 - (wave ? 1 : 0), y + 5, 2, 1); }
+      if (eyes === 'shut') { put(Eye, x + 1, y + 2, 1, 1); put(Eye, x + 5, y + 2, 1, 1); } else { put(Eye, x + 1, y + 1, 1, 2); put(Eye, x + 5, y + 1, 1, 2); }
+    } else {
+      put(Body, x, y, 7, 4);
+      if (arms === 'up') { put(Body, x - 1, y - 1, 1, 2); put(Body, x + 7, y - 1, 1, 2); }
+      else if (arms !== 'none') { put(Body, x - 1, y + (arms === 'left' ? 0 : 1), 1, 2); put(Body, x + 7, y + (arms === 'right' ? 0 : 1), 1, 2); }
+      if (legs === 'stand') { for (const l of [1, 2, 4, 5]) put(Body, x + l, y + 4, 1, 2); }
+      else if (legs === 'left') { put(Body, x, y + 4, 1, 2); put(Body, x + 2, y + 4, 1, 1); put(Body, x + 4, y + 4, 1, 2); put(Body, x + 6, y + 4, 1, 1); }
+      else if (legs === 'right') { put(Body, x + 1, y + 4, 1, 1); put(Body, x + 2, y + 4, 1, 2); put(Body, x + 4, y + 4, 1, 1); put(Body, x + 5, y + 4, 1, 2); }
+      else if (legs === 'run') { const r = floor(p * 14) % 2; put(Body, x + (r ? 0 : 2), y + 4, 1, 2); put(Body, x + (r ? 5 : 3), y + 4, 1, 1); put(Body, x + (r ? 6 : 4), y + 5, 1, 1); }
+      else if (legs === 'sit' && act !== 'wait') { put(Body, x, y + 4, 2, 1); put(Body, x + 5, y + 4, 2, 1); }
+      if (o.band && act !== 'wait') { put(o.band, x, y, 7, 1); put(o.band, x + 7, y, 1, 1); put(o.band, x + 8, y + (tick ? 0 : 1), 1, 1); }      // a headband in his project's colour, its end loose
+      const ey = y + (eyes === 'low' || eyes === 'shut' ? 2 : 1), el = x + 1 + look, er = x + 5 + (look && eyes !== 'shut' ? 1 : 0);
+      if (eyes === 'glad') { put(Eye, x + 1, y + 1, 1, 1); put(Eye, x + 5, y + 1, 1, 1); put([244, 150, 140], x, y + 2, 1, 1); put([244, 150, 140], x + 6, y + 2, 1, 1); }
+      else if (!blink || eyes === 'shut') {
+        if (eyes === 'shut') { put([150, 78, 56], x + 1, ey, 1, 1); put([150, 78, 56], x + 5, ey, 1, 1); }
+        else { put(Eye, el, ey, 1, 1); put(Eye, er, ey, 1, 1); }
+      }
+    }
+
+    // What is in front of him.
+    if (act === 'write') {
+      put(Grey, 1, 3, 5, 3); put([196, 202, 214], 1, 3, 5, 1); put(White, 3, 4, 1, 1); put(Dark, 0, 6, 7, 1);
+      const f = p * 0.9 % 1, code = [[138, 173, 244], Green, Gold][floor(p * 0.9) % 3];                       // a line of code, off up the screen
+      if (f < 0.7) put(code, 2 + floor(p * 0.9) % 2, -1 - floor(f * 5), 3, 1);
+    } else if (act === 'read') {
+      const cover = [Red, [88, 130, 210], [98, 168, 104], [168, 110, 190]][seed % 4], f = p % 1.6;
+      put(cover, -1, 3, 9, 4); put(White, 0, 3, 3, 3); put(White, 4, 3, 3, 3);
+      put(Grey, 1, 4, 2, 1); put(Grey, 4, 4, 2, 1);
+      if (f < 0.3) put(White, f < 0.1 ? 4 : (f < 0.2 ? 3 : 2), 2, 1, 3);                                       // a page going over
+    } else if (act === 'search') {
+      const gx = x + (look ? 7 : -4), gy = 0;
+      put(Dark, gx + 1, gy - 1, 2, 1); put(Dark, gx, gy, 1, 2); put(Dark, gx + 3, gy, 1, 2); put(Dark, gx + 1, gy + 2, 2, 1);
+      put(Glass, gx + 1, gy, 2, 2); put(White, gx + 1, gy, 1, 1); put(Wood, look ? gx : gx + 3, gy + 3, 1, 2);
+    } else if (act === 'web') {
+      put(Wood, 6, 1, 2, 2); put(Gold, 8, 0, 2, 2); put(Gold, 9, -1, 2, 2); put([255, 226, 150], 9, -1, 1, 1); put(Glass, 11, -2, 1, 2);
+      const big = sin(p * 2.6) > 0.3, sx = 13, sy = -7;
+      put(Gold, sx, sy, 1, 1); if (big) { put(White, sx, sy - 1, 1, 3); put(White, sx - 1, sy, 3, 1); }
+    } else if (act === 'run') {
+      for (let i = 0; i < 36; i++) if (WheelRim[i][1] >= 3) put((i + floor(p * 14)) % 6 === 0 ? White : Grey, WheelRim[i][0], WheelRim[i][1], 1, 1);
+      if (p % 2 < 1) put(Glass, -1 - floor(p % 1 * 3), -3 + floor(p % 1 * 3), 1, 1);                             // hard work
+    } else if (act === 'jog') {
+      const f = p * 1.8 % 1;
+      if (f < 0.75) put(Grey, -2 - floor(f * 4), 5 - floor(f * 2), 1, 1);                                      // the dust of it
+      if (p % 2 < 1) put(Glass, -1 - floor(p % 1 * 3), -3 + floor(p % 1 * 3), 1, 1);
+    } else if (act === 'tool') {
+      const s = p % 0.7, down = s > 0.45;
+      put(Dark, 8, 4, 4, 2); put(Grey, 7, 3, 6, 1);                                                            // an anvil
+      if (down) { put(Wood, 8, 1, 2, 1); put(Grey, 10, 0, 2, 3); if (s < 0.58) { put(Gold, 12, 1, 1, 1); put(Gold, 13, -1, 1, 1); put(Gold, 9, -1, 1, 1); } }
+      else { put(Wood, 7, -2, 1, 3); put(Grey, 6, -4, 3, 2); }
+    } else if (act === 'agent') {
+      put(White, 8, tick ? -3 : -1, 1, 1); put(White, tick ? 8 : 9, tick ? -2 : -1, 1, 2);
+      const f = p * 0.8 % 1, nx = floor(p * 0.8) % 2 ? -3 : 9;
+      put(Gold, nx + 1, -4 - floor(f * 4), 1, 3); put(Gold, nx, -2 - floor(f * 4), 1, 1); put(Gold, nx + 2, -4 - floor(f * 4), 1, 1);
+    } else if (act === 'sing') {
+      const f = (p * 0.5 + seed * 0.29) % 1, nx = 2 + floor(sin(f * 7) * 2 + 0.5), ny = -5 - floor(f * 9);
+      if (f < 0.8) { const c = o.band || Gold; put(c, nx + 1, ny, 1, 3); put(c, nx, ny + 2, 1, 1); put(c, nx + 2, ny, 1, 1); }
+    } else if (act === 'think' && !o.ghost) {
+      const way = seed % 4;
+      if (way === 0 || way === 2) {
+        const n = floor(p * 2) % 4;
+        put(White, 7, -2, 1, 1); put(White, 8, -7, 9, 4); put(White, 9, -8, 7, 6);
+        for (let i = 0; i < n; i++) put(Dark, 10 + i * 2, -5, 1, 1);
+      } else if (way === 1) {
+        const s = p % 1, under = s < 0.5;                                                                      // the rope
+        if (under) { put(White, -2, 2, 1, 4); put(White, 8, 2, 1, 4); put(White, -1, 6, 9, 1); } else { put(White, -2, -3, 1, 5); put(White, 8, -3, 1, 5); put(White, -1, -4, 9, 1); }
+      } else for (let i = 0; i < 3; i++) {
+        const u = (p * 0.9 + i / 3) % 1;
+        put([Red, Gold, Glass][i], floor(-1.5 + u * 10), -2 - floor(sin(u * Math.PI) * 5 + 0.5), 1, 1);
+      }
+    } else if (act === 'wait') {
+      const cap = o.band || [92, 116, 178]; put(cap, 1, y - 2, 5, 1); put(cap, 0, y - 1, 7, 1); put(cap, 7, y, 1, 2); put(White, 7, y + 2, 1, 1);      // a nightcap
+      const f = p * 0.5 % 1, zx = 8 + floor(f * 4), zy = -1 - floor(f * 6);
+      if (f < 0.85) { put(White, zx, zy, 4, 1); put(White, zx + 2, zy + 1, 1, 1); put(White, zx + 1, zy + 2, 1, 1); put(White, zx, zy + 3, 4, 1); }
+    } else if (act === 'cheer') {
+      put(Green, 5, y - 6, 1, 1); put(Green, 4, y - 5, 1, 1); put(Green, 3, y - 4, 1, 1); put(Green, 2, y - 5, 1, 1);                          // a tick
+      if (tick) { put(Gold, -3, -3, 1, 1); put(Gold, 9, -4, 1, 1); } else { put(Gold, -2, -5, 1, 1); put(Gold, 10, -2, 1, 1); }
+    }
+  }
+
+  // Digits three wide and five tall, for the sign.
+  const Digit = ['75557', '26227', '61247', '61216', '55711', '74616', '34757', '71222', '75757', '75711'];
+  function number(put, c, x, y, n) {
+    for (const ch of String(n)) {
+      for (let r = 0; r < 5; r++) for (let b = 0; b < 3; b++) if (Digit[+ch].charCodeAt(r) - 48 & (4 >> b)) put(c, x + b, y + r, 1, 1);
+      x += 4;
+    }
+  }
+  // A wooden sign on a post with the number at work on it. Its top left corner is (0, 0) and its foot at y = 14.
+  function sign(put, n) {
+    const w = String(n).length * 4 + 3;
+    put(Wood, Math.trunc(w / 2), 9, 1, 5); put(Wood, 0, 0, w, 9); put([250, 240, 214], 1, 1, w - 2, 7);
+    number(put, Eye, 2, 2, n);
+    return w;
+  }
+  const Acts = ['march', 'hop', 'write', 'read', 'search', 'web', 'run', 'tool', 'agent', 'think', 'sing', 'wait', 'cheer', 'chute', 'jump', 'hold', 'jog'];
+  return { draw, sign, number, Acts };
+})();
+
 // How long each activity runs before it loops (the app's DEMO_LOOP).
 const LOOP = { Stretch: 3.5, Yawn: 3.5, Dance: 14, Juggle: 14, Plant: 18, Coffee: 20, Game: 26, Laptop: 15.5,
   March: 9, Think: 9, Caught: 1.4, Celebrate: 2.2, Wave: 2.4,
   Yoyo: 12, Bubbles: 14, Balloon: 16, Skip: 10, Snack: 12, Butterfly: 14, Plane: 10, Knit: 18,
   Duck: 16, Fish: 22, Telescope: 18, Easel: 22, Cube: 14, Sweep: 12, Boat: 14, Write: 14, Globe: 16, Gift: 12.5,
-  Tap: 2.4, Claw: 2.6, Tilt: 2.2, Sneeze: 2.0, Nod: 3.0, Hourglass: 9, Search: 6.5, Ponder: 9 };
+  Tap: 2.4, Claw: 2.6, Tilt: 2.2, Sneeze: 2.0, Nod: 3.0, Hourglass: 9, Search: 6.5, Ponder: 9,
+  Hoop: 14, Lift: 14, Magic: 16, Jack: 13, Domino: 14 };
 
 window.ClawdMascot = { Mascot, MOODS, IDLES, LOOP };
 })();
