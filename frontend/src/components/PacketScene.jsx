@@ -78,9 +78,9 @@ export default function PacketScene({ onReady, onError }) {
     const env = studio(renderer);
     scene.environment = env;
     scene.environmentIntensity = 0.62;
-    const camera = new THREE.PerspectiveCamera(24, 1, 1, 30);
-    camera.position.set(0, 1.55, 8.6);
-    camera.lookAt(0, 1.36, 0);
+    const camera = new THREE.PerspectiveCamera(21.6, 1, 1, 30);
+    camera.position.set(0, 1.42, 8.6);
+    camera.lookAt(0, 1.215, 0);
 
     const key = new THREE.DirectionalLight("#fff0dc", 2.5);
     key.position.set(2.6, 5.2, 4.6);

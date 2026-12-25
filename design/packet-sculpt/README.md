@@ -18,5 +18,9 @@ To rebuild him:
 The markings in `materials.js` are placed by position, so if you move his eyes or
 muzzle in `sculpt.py`, move the matching numbers there too.
 
+His proportions follow a real raccoon standing on its hind legs: small head, heavy
+pear-shaped body, slim arms, long feet. Earlier versions had a big cartoon head with
+realistic parts on it, and that looked frightening. If you change him, start from photos.
+
 `../packet-pipeline` and `../packet-faces` belong to the earlier Meshy model. Do not
 run that pipeline: it writes to the same `packet.glb` and would replace this one.

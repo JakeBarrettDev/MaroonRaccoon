@@ -6,7 +6,7 @@ from them, bakes soft shadowing, attaches the skeleton, and writes a plain GLB.
 Colours, fur, eyes and mouth are drawn live by frontend/src/components/packet/.
 
 Usage: python design/packet-sculpt/sculpt.py out.glb      (needs numpy)
-Units: he faces +z, his left is +x, feet at y = 0, ear tips near y = 2.75.
+Units: he faces +z, his left is +x, feet at y = 0, ear tips near y = 2.45.
 """
 import json
 import struct
@@ -65,11 +65,13 @@ def mirror(p):
 
 # ---------------------------------------------------------------- the parts
 
-EAR_BASE, EAR_TIP = A(0.50, 2.13, -0.06), A(0.73, 2.48, -0.09)
+# Proportions follow a real raccoon up on its hind legs: a small head on a heavy,
+# pear-shaped body, slim arms, long flat feet. Only the eyes are a little larger than life.
+EAR_BASE, EAR_TIP = A(0.235, 2.12, -0.03), A(0.350, 2.345, -0.05)
 
 
 def f_ear(m):
-    """One ear (his left; the other is mirrored): a flattened, cupped, soft triangle."""
+    """One ear (his left; the other is mirrored): round, cupped, set wide."""
     ax = EAR_TIP - EAR_BASE
     L = np.linalg.norm(ax)
     ax = ax / L
@@ -78,140 +80,133 @@ def f_ear(m):
     fwd = np.cross(side, ax)
     q = m - EAR_BASE
     u, v, w = q @ ax, q @ side, q @ fwd
-    flat = np.stack([v, u, w * 2.1], -1)
-    outer = cone(flat, (0, 0.0, 0), (0, L * 0.88, 0), 0.29, 0.175) * 0.62
-    cup = np.stack([v, u, (w - 0.13) * 1.5], -1)
-    inner = cone(cup, (0, 0.08, 0), (0, L * 0.80, 0), 0.185, 0.115) * 0.8
-    return smax(outer, -inner, 0.035)
+    outer = cone(np.stack([v, u, w * 1.75], -1), (0, 0, 0), (0, L * 0.86, 0), 0.135, 0.095) * 0.62
+    inner = cone(np.stack([v, u, (w - 0.062) * 1.5], -1), (0, 0.04, 0), (0, L * 0.82, 0), 0.088, 0.064) * 0.8
+    return smax(outer, -inner, 0.018)
 
 
 def f_head(p):
     m = mirror(p)
-    d = ellipsoid(p, (0, 1.80, -0.04), (0.74, 0.57, 0.65))
-    d = smin(d, ellipsoid(m, (0.40, 1.60, 0.10), (0.44, 0.33, 0.44)), 0.18)
-    # cheek fluff
-    d = smin(d, cone(m, (0.60, 1.66, 0.05), (0.96, 1.57, -0.19), 0.18, 0.03), 0.14)
-    d = smin(d, cone(m, (0.56, 1.52, 0.07), (0.88, 1.38, -0.13), 0.18, 0.03), 0.12)
-    d = smin(d, cone(m, (0.46, 1.42, 0.10), (0.69, 1.24, -0.03), 0.16, 0.03), 0.10)
-    # brow ridge, muzzle, chin
-    d = smin(d, ellipsoid(m, (0.27, 1.99, 0.42), (0.24, 0.10, 0.14)), 0.12)
-    d = smin(d, ellipsoid(p, (0, 1.53, 0.60), (0.25, 0.175, 0.34)), 0.13)
-    d = smin(d, cone(p, (0, 1.80, 0.48), (0, 1.635, 0.88), 0.13, 0.075), 0.10)
-    d = smin(d, ellipsoid(m, (0.092, 1.495, 0.83), (0.118, 0.098, 0.12)), 0.07)
-    # sockets for the eyes to sit in
-    d = smax(d, -ellipsoid(m, (0.292, 1.775, 0.60), (0.178, 0.202, 0.17)), 0.05)
-    # tuft of hair
-    d = smin(d, cone(p, (0.02, 2.30, 0.14), (0.10, 2.56, 0.20), 0.10, 0.012), 0.08)
-    d = smin(d, cone(p, (-0.10, 2.30, 0.12), (-0.13, 2.50, 0.20), 0.09, 0.012), 0.07)
-    d = smin(d, cone(p, (0.13, 2.28, 0.10), (0.27, 2.46, 0.14), 0.09, 0.012), 0.07)
-    return smin(d, f_ear(m), 0.07)
+    d = ellipsoid(p, (0, 1.97, 0.01), (0.33, 0.290, 0.355))
+    d = smin(d, ellipsoid(m, (0.18, 1.86, 0.06), (0.22, 0.20, 0.25)), 0.12)
+    # the ruff behind the cheeks, and the neck running down into the collar
+    d = smin(d, cone(m, (0.25, 1.86, 0.00), (0.43, 1.77, -0.13), 0.15, 0.05), 0.12)
+    d = smin(d, cone(p, (0, 1.84, -0.05), (0, 1.48, -0.03), 0.24, 0.25), 0.12)
+    # muzzle: a tapering wedge, lip pads, chin
+    d = smin(d, cone(p, (0, 1.890, 0.24), (0, 1.820, 0.53), 0.180, 0.093), 0.10)
+    d = smin(d, ellipsoid(m, (0.043, 1.790, 0.54), (0.068, 0.058, 0.082)), 0.04)
+    d = smin(d, ellipsoid(p, (0, 1.735, 0.48), (0.074, 0.044, 0.105)), 0.035)
+    d = smin(d, ellipsoid(m, (0.135, 2.025, 0.265), (0.11, 0.045, 0.08)), 0.06)
+    d = smax(d, -ellipsoid(m, (0.150, 1.945, 0.400), (0.066, 0.062, 0.075)), 0.025)
+    return smin(d, f_ear(m), 0.035)
 
 
-SHOULDER, ELBOW, WRIST = A(0.30, 1.09, 0.0), A(0.60, 0.86, 0.02), A(0.83, 0.62, 0.06)
+SHOULDER, ELBOW, WRIST = A(0.27, 1.36, 0.02), A(0.58, 1.17, 0.04), A(0.86, 1.02, 0.08)
+SLEEVE = (0.165, 0.128, 0.118)
 
 
 def f_torso(p):
-    d = cone(p, (0, 0.70, 0.0), (0, 1.02, -0.01), 0.415, 0.33)
-    return smin(d, ellipsoid(p, (0, 0.70, 0.06), (0.41, 0.27, 0.335)), 0.1)
+    return cone(p, (0, 0.80, 0.0), (0, 1.40, 0.0), 0.515, 0.315)
 
 
 def f_hoodie(p):
     m = mirror(p)
     d = f_torso(p)
-    # sleeves, a little baggy, gathering at the cuff
-    d = smin(d, cone(m, SHOULDER, ELBOW, 0.175, 0.165), 0.09)
-    d = smin(d, cone(m, ELBOW, WRIST - A(0.035, -0.035, 0), 0.165, 0.185), 0.05)
+    d = smin(d, cone(m, SHOULDER, ELBOW, SLEEVE[0], SLEEVE[1]), 0.08)
     ax = (WRIST - ELBOW) / np.linalg.norm(WRIST - ELBOW)
+    d = smin(d, cone(m, ELBOW, WRIST - ax * 0.05, SLEEVE[1], SLEEVE[2]), 0.04)
     q = m - WRIST
     u = q @ ax
     rad = np.linalg.norm(q - u[..., None] * ax, axis=-1)
-    d = smin(d, np.maximum(np.abs(u - 0.02) - 0.055, rad - 0.135) - 0.022, 0.018)
-    # folds at the elbow
-    for k in (-0.07, 0.0, 0.07):
-        c = ELBOW + ax * k
-        r2 = m - c
+    d = smin(d, np.maximum(np.abs(u) - 0.036, rad - 0.078) - 0.016, 0.014)
+    for k in (-0.055, 0.0, 0.055):  # folds at the elbow
+        r2 = m - ELBOW - ax * k
         uu = r2 @ ax
         rr = np.linalg.norm(r2 - uu[..., None] * ax, axis=-1)
-        d = smax(d, -(np.hypot(uu, rr - 0.185) - 0.012), 0.03)
+        d = smax(d, -(np.hypot(uu, rr - 0.142) - 0.010), 0.024)
     # ribbed hem
-    y = p[..., 1]
-    ring = np.hypot(p[..., 0], p[..., 2] / 0.97 - 0.01)
-    d = smin(d, np.maximum(np.abs(y - 0.455) - 0.05, ring - 0.345) - 0.03, 0.02)
-    d = smax(d, 0.40 - y, 0.03)
-    # kangaroo pocket: the belly, pushed out inside a trapezium
-    px, py = np.abs(p[..., 0]), y - 0.68
-    trap = np.maximum(np.abs(py) - 0.115, px - (0.25 - (py + 0.115) * 0.42))
-    pocket = np.maximum(np.maximum(f_torso(p) - 0.046, trap), -p[..., 2])
-    d = smin(d, pocket, 0.016)
+    y, px = p[..., 1], np.abs(p[..., 0])
+    ring = np.hypot(p[..., 0], p[..., 2])
+    d = smin(d, np.maximum(np.abs(y - 0.70) - 0.035, ring - 0.488) - 0.024, 0.02)
+    d = smax(d, 0.655 - y, 0.025)
+    # pocket: the belly, pushed out inside a trapezium
+    trap = np.maximum(np.maximum(0.725 - y, y - 1.045), px - (0.25 - np.maximum(y - 0.83, 0) * 0.45))
+    d = smin(d, np.maximum(np.maximum(f_torso(p) - 0.036 * ss(0.72, 0.82, y), trap), -p[..., 2]), 0.016)
     # soft folds: slack above the hem, and pulls running down from the armpits
     ang = np.arctan2(px, p[..., 2])
-    slack = np.exp(-(((y - 0.60) / 0.10) ** 2)) * ss(0.55, 1.2, ang)
-    d = d - 0.013 * slack * np.sin(46 * y + 5 * ang)
-    pull = np.exp(-(((y - 0.86) / 0.13) ** 2)) * np.exp(-(((ang - 0.95) / 0.42) ** 2))
-    d = d - 0.011 * pull * np.sin(17 * ang + 9 * y)
+    d = d - 0.012 * np.exp(-(((y - 0.83) / 0.09) ** 2)) * ss(0.55, 1.2, ang) * np.sin(46 * y + 5 * ang)
+    d = d - 0.010 * np.exp(-(((y - 1.12) / 0.13) ** 2)) * np.exp(-(((ang - 0.95) / 0.42) ** 2)) * np.sin(17 * ang + 9 * y)
     # hood: a rolled collar in front, a soft bag behind
-    d = smin(d, torus(p, (0, 1.225, 0.02), 0.335, 0.115, 0.22, 1.08, 1.0), 0.035)
-    hood = ellipsoid(p, (0, 1.13, -0.35), (0.40, 0.30, 0.22))
-    hood = smax(hood, -ellipsoid(p, (0, 1.36, -0.36), (0.31, 0.27, 0.15)), 0.035)
-    d = smin(d, hood, 0.05)
-    return d
+    d = smin(d, torus(p, (0, 1.535, 0.01), 0.275, 0.078, 0.20, 1.04, 1.0), 0.04)
+    hood = ellipsoid(p, (0, 1.43, -0.30), (0.30, 0.25, 0.18))
+    hood = smax(hood, -ellipsoid(p, (0, 1.63, -0.31), (0.23, 0.21, 0.115)), 0.03)
+    return smin(d, hood, 0.05)
 
 
-def f_shirt(p):
-    return ellipsoid(p, (0, 1.17, 0.07), (0.30, 0.24, 0.28))
+def on_cloth(x, y):
+    """How far forward the hoodie's surface is at a point on his chest."""
+    z = np.linspace(0.2, 0.6, 801)
+    d = f_hoodie(np.stack([np.full_like(z, x), np.full_like(z, y), z], -1))
+    return z[np.nonzero(d < 0)[0][-1]]
+
+
+STRING = [A(0.085 + 0.008 * np.sin(k * 0.9), y, on_cloth(0.09, y) + 0.008) for k, y in enumerate(np.linspace(1.50, 1.17, 9))]
 
 
 def f_strings(p):
     m = mirror(p)
-    d = cone(m, (0.115, 1.17, 0.435), (0.125, 1.03, 0.425), 0.022, 0.022)
-    d = smin(d, cone(m, (0.125, 1.03, 0.425), (0.12, 0.90, 0.445), 0.022, 0.022), 0.01)
-    return smin(d, cone(m, (0.12, 0.89, 0.446), (0.12, 0.85, 0.448), 0.031, 0.031), 0.008)
+    d = np.full(p.shape[:-1], 1e9)
+    for a, b in zip(STRING, STRING[1:]):
+        d = smin(d, cone(m, a, b, 0.0125, 0.0125), 0.006)
+    return smin(d, cone(m, STRING[-1], STRING[-1] - A(0, 0.034, -0.010), 0.0175, 0.0175), 0.006)
 
 
 HAND_DIR = (WRIST - ELBOW) / np.linalg.norm(WRIST - ELBOW)
 HAND_IN = A(HAND_DIR[1], -HAND_DIR[0], 0) / np.hypot(HAND_DIR[0], HAND_DIR[1])  # the way the palm faces
-PALM = WRIST + HAND_DIR * 0.115
-KNUCKLES = PALM + HAND_DIR * 0.055
+PALM = WRIST + HAND_DIR * 0.080
+KNUCKLES = PALM + HAND_DIR * 0.036
 
 
 def f_hands(p):
-    """Raccoon hands: slim, long-fingered and spread."""
+    """Forepaws: narrow, with slender tapering fingers."""
     m = mirror(p)
     q = m - PALM
-    u, v, w = q @ HAND_DIR, q @ HAND_IN, q @ np.cross(HAND_DIR, HAND_IN)
-    d = ellipsoid(np.stack([u, v, w], -1), (0, 0, 0), (0.105, 0.062, 0.105))
-    d = smin(d, cone(m, WRIST - HAND_DIR * 0.03, PALM, 0.082, 0.07), 0.04)
     side = np.cross(HAND_DIR, HAND_IN)
-    for k, long in ((-1.5, 0.150), (-0.5, 0.185), (0.5, 0.185), (1.5, 0.150)):
-        a = PALM + HAND_DIR * 0.06 + side * 0.047 * k
-        b = a + HAND_DIR * long * 0.55 + side * 0.017 * k
-        c = b + HAND_DIR * long * 0.45 + side * 0.010 * k + HAND_IN * 0.028
-        d = smin(d, smin(cone(m, a, b, 0.038, 0.034), cone(m, b, c, 0.034, 0.029), 0.01), 0.018)
+    d = ellipsoid(np.stack([q @ HAND_DIR, q @ HAND_IN, q @ side], -1), (0, 0, 0), (0.074, 0.040, 0.060))
+    d = smin(d, cone(m, WRIST - HAND_DIR * 0.03, PALM, 0.056, 0.046), 0.03)
+    for k, long in ((-1.5, 0.085), (-0.5, 0.108), (0.5, 0.108), (1.5, 0.088)):
+        a = PALM + HAND_DIR * 0.040 + side * 0.027 * k
+        b = a + HAND_DIR * long * 0.55 + side * 0.007 * k
+        c = b + HAND_DIR * long * 0.45 + side * 0.003 * k + HAND_IN * 0.022
+        d = smin(d, smin(cone(m, a, b, 0.0215, 0.019), cone(m, b, c, 0.019, 0.011), 0.006), 0.012)
     s = 1 if side[2] > 0 else -1  # the thumb is at the front
-    a = PALM - HAND_DIR * 0.02 + side * s * 0.075 + HAND_IN * 0.01
-    return smin(d, cone(m, a, a + HAND_DIR * 0.075 + side * s * 0.085 + HAND_IN * 0.03, 0.040, 0.029), 0.022)
+    a = PALM - HAND_DIR * 0.012 + side * s * 0.045
+    return smin(d, cone(m, a, a + HAND_DIR * 0.046 + side * s * 0.040 + HAND_IN * 0.014, 0.022, 0.012), 0.014)
 
 
-HIP, KNEE, ANKLE = A(0.19, 0.48, 0.0), A(0.215, 0.29, 0.02), A(0.225, 0.12, -0.01)
+HIP, ANKLE = A(0.28, 0.48, 0.0), A(0.33, 0.10, -0.06)
 
 
-def f_legs(p):
+def f_body(p):
+    """What shows below the hoodie: a heavy rump, haunches, and long flat feet."""
     m = mirror(p)
-    d = cone(m, HIP, KNEE, 0.185, 0.165)
-    d = smin(d, cone(m, KNEE, ANKLE, 0.165, 0.135), 0.05)
-    d = smin(d, ellipsoid(m, (0.245, 0.095, 0.10), (0.175, 0.105, 0.255)), 0.06)
-    for x in (0.135, 0.245, 0.355):
-        z = 0.30 if x == 0.245 else 0.265
-        d = smin(d, ellipsoid(m, (x, 0.075, z), (0.072, 0.075, 0.095)), 0.025)
-    return smax(d, 0.004 - p[..., 1], 0.02)
+    d = ellipsoid(p, (0, 0.62, -0.01), (0.475, 0.47, 0.44))
+    d = smin(d, ellipsoid(p, (0, 0.42, -0.18), (0.37, 0.34, 0.30)), 0.10)
+    d = smin(d, ellipsoid(m, (0.30, 0.36, 0.05), (0.225, 0.31, 0.30)), 0.09)
+    d = smin(d, cone(m, (0.32, 0.22, 0.00), ANKLE, 0.135, 0.095), 0.06)
+    d = smin(d, cone(m, (0.325, 0.062, -0.09), (0.365, 0.052, 0.36), 0.078, 0.070), 0.045)
+    for x, z in ((0.300, 0.405), (0.338, 0.440), (0.378, 0.445), (0.415, 0.425), (0.445, 0.385)):
+        d = smin(d, cone(m, (0.365 + (x - 0.365) * 0.6, 0.050, 0.34), (x, 0.032, z), 0.030, 0.021), 0.016)
+    d = smax(d, p[..., 1] - 0.84, 0.05)
+    return smax(d, 0.004 - p[..., 1], 0.015)
 
 
 # The tail follows a curve; T runs 0..1 along it.
 TAIL = np.array([
-    [-0.05, 0.50, -0.30], [-0.27, 0.40, -0.50], [-0.58, 0.40, -0.60], [-0.86, 0.58, -0.58],
-    [-1.02, 0.88, -0.50], [-1.05, 1.20, -0.42], [-0.96, 1.48, -0.38], [-0.80, 1.66, -0.36],
+    [0.00, 0.34, -0.34], [-0.20, 0.23, -0.52], [-0.50, 0.21, -0.58], [-0.80, 0.32, -0.55],
+    [-0.99, 0.57, -0.49], [-1.05, 0.88, -0.45], [-1.01, 1.15, -0.43], [-0.95, 1.31, -0.43],
 ])
-TAIL_R = np.array([0.10, 0.17, 0.235, 0.275, 0.285, 0.255, 0.17, 0.035])
+TAIL_R = np.array([0.09, 0.130, 0.160, 0.178, 0.182, 0.168, 0.130, 0.065])
 
 
 def catmull(P, n):
@@ -246,21 +241,21 @@ def f_tail(p):
 
 
 def f_nose(p):
-    d = ellipsoid(p, (0, 1.625, 0.965), (0.100, 0.060, 0.062))
-    return smin(d, ellipsoid(p, (0, 1.585, 0.962), (0.048, 0.050, 0.050)), 0.05)
+    d = ellipsoid(p, (0, 1.852, 0.618), (0.047, 0.031, 0.034))
+    return smin(d, ellipsoid(p, (0, 1.830, 0.622), (0.022, 0.024, 0.024)), 0.022)
 
 
 # ---------------------------------------------------------------- skeleton
 # Every bone rests unrotated, so turning one turns it about the plain x, y, z axes.
 
-BONES = [("root", None, (0, 0, 0)), ("hips", "root", (0, 0.50, 0)), ("spine", "hips", (0, 0.70, 0)),
-         ("chest", "spine", (0, 0.95, 0)), ("head", "chest", (0, 1.30, 0)), ("tuft", "head", (0, 2.28, 0.13))]
+BONES = [("root", None, (0, 0, 0)), ("hips", "root", (0, 0.50, 0)), ("spine", "hips", (0, 0.85, 0)),
+         ("chest", "spine", (0, 1.15, 0)), ("head", "chest", (0, 1.64, -0.04))]
 for s, k in (("L", 1), ("R", -1)):
     f = A(k, 1, 1)
     BONES += [
         (f"ear{s}", "head", EAR_BASE * f), (f"arm{s}", "chest", SHOULDER * f), (f"fore{s}", f"arm{s}", ELBOW * f),
-        (f"hand{s}", f"fore{s}", WRIST * f), (f"fing{s}", f"hand{s}", KNUCKLES * f), (f"shoulder{s}", "chest", SHOULDER * f), (f"leg{s}", "hips", HIP * f), (f"shin{s}", f"leg{s}", KNEE * f),
-        (f"foot{s}", f"shin{s}", ANKLE * f), (f"string{s}", "chest", (0.115 * k, 1.17, 0.435)),
+        (f"hand{s}", f"fore{s}", WRIST * f), (f"fing{s}", f"hand{s}", KNUCKLES * f), (f"shoulder{s}", "chest", SHOULDER * f),
+        (f"leg{s}", "hips", HIP * f), (f"foot{s}", f"leg{s}", ANKLE * f), (f"string{s}", "chest", (0.085 * k, 1.485, 0.360)),
     ]
 NT = 7
 for i in range(NT):
@@ -285,36 +280,37 @@ def weights(part, p):
     if part == "face":
         ax = EAR_TIP - EAR_BASE
         t = ((m - EAR_BASE) @ ax) / (ax @ ax)
-        e = ss(0.10, 0.48, t) * ss(0.30, 0.46, m[:, 0])
-        h = ss(2.33, 2.46, y) * (1 - ss(0.28, 0.36, m[:, 0]))
-        put("ear*", e); put("tuft", h); put("head", 1 - e - h)
+        e = ss(0.0, 0.40, t) * ss(0.12, 0.20, m[:, 0]) * ss(2.10, 2.20, y)
+        n = 1 - ss(1.50, 1.74, y)  # the neck stays with the collar
+        put("ear*", e); put("chest", n); put("head", 1 - e - n)
     elif part == "nose":
         put("head", 1.0)
-    elif part in ("hoodie", "shirt"):
-        c = ss(0.72, 1.00, y); s = ss(0.46, 0.74, y)
+    elif part == "hoodie":
+        c = ss(0.95, 1.30, y); s = ss(0.66, 0.98, y)
         ax = ELBOW - SHOULDER
         t = ((m - SHOULDER) @ ax) / (ax @ ax)
         # belongs to the sleeve only where the arm is nearer than the belly
-        nearer = f_torso(p) - cone(m, SHOULDER, ELBOW, 0.175, 0.165)
-        nearer = np.where(m[:, 0] > 0.62, 1, nearer)
-        a = ss(0.02, 0.55, t) * (ss(-0.09, 0.13, nearer) if part == "hoodie" else 0)
+        nearer = f_torso(p) - cone(m, SHOULDER, ELBOW, SLEEVE[0], SLEEVE[1])
+        nearer = np.where(m[:, 0] > 0.56, 1, nearer)
+        a = ss(0.02, 0.60, t) * ss(-0.07, 0.10, nearer)
         ax2 = WRIST - ELBOW
         t2 = ((m - ELBOW) @ ax2) / (ax2 @ ax2)
-        fo = a * ss(-0.22, 0.22, t2)
-        put("chest", (1 - a) * c); put("spine", (1 - a) * (1 - c) * s); put("hips", (1 - a) * (1 - c) * (1 - s))
+        fo = np.minimum(a * ss(-0.24, 0.24, t2), a * a)
         # The shoulder bone turns half as far as the arm, which rounds the armpit off.
-        half = 2 * a * (1 - a)
-        W[:, [BI["chest"], BI["spine"], BI["hips"]]] *= ((1 - a) ** 2 / np.maximum(1 - a, 1e-6))[:, None]
-        put("shoulder*", half); put("arm*", np.maximum(a * a - fo, 0)); put("fore*", np.minimum(fo, a * a))
+        put("chest", (1 - a) ** 2 * c); put("spine", (1 - a) ** 2 * (1 - c) * s); put("hips", (1 - a) ** 2 * (1 - c) * (1 - s))
+        put("shoulder*", 2 * a * (1 - a)); put("arm*", a * a - fo); put("fore*", fo)
     elif part == "strings":
-        w = 1 - ss(1.02, 1.15, y)
+        w = 1 - ss(1.34, 1.47, y)
         put("string*", w); put("chest", 1 - w)
     elif part == "hands":
-        g = ss(-0.03, 0.05, (m - KNUCKLES) @ HAND_DIR) * ss(0.10, 0.04, (m - KNUCKLES) @ (np.cross(HAND_DIR, HAND_IN) * np.sign(np.cross(HAND_DIR, HAND_IN)[2])))
+        side = np.cross(HAND_DIR, HAND_IN); side = side * np.sign(side[2])
+        q = m - KNUCKLES
+        g = ss(-0.02, 0.03, q @ HAND_DIR) * (1 - ss(0.042, 0.060, q @ side))
         put("fing*", g); put("hand*", 1 - g)
-    elif part == "legs":
-        k = 1 - ss(0.22, 0.36, y); f = (1 - ss(0.10, 0.20, y))
-        put("leg*", 1 - k); put("shin*", k * (1 - f)); put("foot*", k * f)
+    elif part == "body":
+        leg = ss(0.10, 0.26, m[:, 0]) * (1 - ss(0.34, 0.62, y))
+        f = leg * (1 - ss(0.09, 0.20, y))
+        put("hips", 1 - leg); put("leg*", leg - f); put("foot*", f)
     elif part == "tail":
         T = tail_eval(p)[1] * NT
         i0 = np.clip(np.floor(T - 0.5).astype(int), 0, NT - 1)
@@ -389,14 +385,13 @@ def mesh(f, lo, hi, h):
 
 # Name, field, bounds, cell size
 PARTS = [
-    ("face", f_head, (-1.10, 1.08, -0.72), (1.10, 2.86, 1.14), 0.035),
-    ("tail", f_tail, (-1.45, 0.05, -1.00), (0.15, 1.80, -0.05), 0.044),
-    ("hoodie", f_hoodie, (-1.05, 0.33, -0.62), (1.05, 1.45, 0.58), 0.026),
-    ("shirt", f_shirt, (-0.35, 0.88, -0.25), (0.35, 1.45, 0.40), 0.040),
-    ("strings", f_strings, (-0.19, 0.79, 0.36), (0.19, 1.22, 0.50), 0.011),
-    ("hands", f_hands, (-1.24, 0.20, -0.20), (1.24, 0.74, 0.38), 0.0165),
-    ("legs", f_legs, (-0.47, -0.02, -0.24), (0.47, 0.70, 0.42), 0.030),
-    ("nose", f_nose, (-0.13, 1.50, 0.87), (0.13, 1.71, 1.06), 0.013),
+    ("face", f_head, (-0.60, 1.16, -0.52), (0.60, 2.54, 0.70), 0.0205),
+    ("tail", f_tail, (-1.32, -0.02, -0.86), (0.18, 1.46, -0.16), 0.034),
+    ("hoodie", f_hoodie, (-1.00, 0.60, -0.62), (1.00, 1.72, 0.62), 0.0225),
+    ("body", f_body, (-0.62, -0.02, -0.58), (0.62, 0.90, 0.56), 0.0265),
+    ("strings", f_strings, (-0.13, 1.10, 0.28), (0.13, 1.55, 0.48), 0.0085),
+    ("hands", f_hands, (-1.16, 0.76, -0.06), (1.16, 1.12, 0.26), 0.0105),
+    ("nose", f_nose, (-0.07, 1.79, 0.56), (0.07, 1.90, 0.68), 0.0075),
 ]
 
 

@@ -35,13 +35,13 @@ class Spring {
 
 const ARM = ["armX", "armY", "armZ", "foreX", "foreZ", "handZ", "reach", "twist", "curl"];
 // Which way his left hand points at rest; twisting about it turns the palm.
-const HAND_AXIS = new THREE.Vector3(0.23, -0.24, 0.04).normalize();
+const HAND_AXIS = new THREE.Vector3(0.28, -0.15, 0.04).normalize();
 const Z = new THREE.Vector3(0, 0, 1);
-const LASH = new THREE.Color("#0d0304");
-const LASH_SHUT = new THREE.Color("#b98a72");
+const LASH = new THREE.Color("#0b0807");
+const LASH_SHUT = new THREE.Color("#8a7767");
 const turn = new THREE.Quaternion();
 const axis = new THREE.Vector3();
-const SHELLS = { face: 20, tail: 20, legs: 8, hands: 8 };
+const SHELLS = { face: 22, tail: 20, body: 18, hands: 5 };
 
 export class Packet {
   static async load(url = PACKET_URL) {
@@ -59,6 +59,7 @@ export class Packet {
     this.shells = [];
     this.dress(scene);
     this.addEyes();
+    this.addWhiskers();
     this.springs();
 
     this.pointer = { x: 0, y: 0, seen: 0, speed: 0 };
@@ -87,7 +88,7 @@ export class Packet {
       }
       if (o.isSkinnedMesh) meshes.push(o);
     });
-    const kinds = { face: "head", tail: "tail", legs: "dark", hands: "dark" };
+    const kinds = { face: "head", tail: "tail", body: "body", hands: "hand" };
     for (const mesh of meshes) {
       mesh.frustumCulled = false;
       mesh.castShadow = mesh.receiveShadow = true;
@@ -107,30 +108,28 @@ export class Packet {
         fur.receiveShadow = true;
         mesh.parent.add(fur);
         this.shells.push(fur);
-      } else if (mesh.name === "hoodie") mesh.material = clothMaterial("#860a12", true);
-      else if (mesh.name === "shirt") mesh.material = clothMaterial("#efe6d8");
+      } else if (mesh.name === "hoodie") mesh.material = clothMaterial("#6f0a11", true);
       else if (mesh.name === "strings") mesh.material = clothMaterial("#fbf6ee");
       else if (mesh.name === "nose") {
-        mesh.material = new THREE.MeshPhysicalMaterial({ color: "#120607", roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12 });
+        mesh.material = new THREE.MeshPhysicalMaterial({ color: "#15100f", roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25 });
       }
     }
   }
 
   addEyes() {
-    const ball = new THREE.SphereGeometry(0.205, 40, 28);
+    const R = 0.070;
+    const ball = new THREE.SphereGeometry(R, 32, 24);
     // Upper lid and lower lid: caps a hair larger than the eye that swing over it.
-    const lid = new THREE.SphereGeometry(0.216, 40, 18, 0, TAU, 0, Math.PI / 2);
+    const lid = new THREE.SphereGeometry(R * 1.05, 32, 16, 0, TAU, 0, Math.PI / 2);
     const eye = eyeMaterial(this.gaze);
-    const skin = clothMaterial("#381713");
-    skin.side = THREE.DoubleSide;
-    skin.sheen = 0.15;
-    // The dark line along the edge of the upper lid; it is what you see when he shuts his eyes.
-    const lash = new THREE.TorusGeometry(0.214, 0.0135, 10, 48);
-    const ink = this.ink = new THREE.MeshStandardMaterial({ color: "#0d0304", roughness: 0.8 });
+    const skin = new THREE.MeshStandardMaterial({ color: "#1c1512", roughness: 0.9, side: THREE.DoubleSide });
+    // The line along the edge of the upper lid; it is what you see when he shuts his eyes.
+    const lash = new THREE.TorusGeometry(R * 1.045, R * 0.05, 8, 40);
+    const ink = this.ink = new THREE.MeshStandardMaterial({ color: LASH, roughness: 0.8 });
     this.eyes = [1, -1].map((side) => {
       const g = new THREE.Group();
-      g.position.set(0.292 * side, 1.775 - this.restWorldY("head"), 0.455);
-      g.scale.set(0.85, 0.97, 0.96);
+      g.position.set(0.150 * side, 1.945 - this.restWorldY("head"), 0.302 - this.rest.head.z);
+      g.rotation.y = 0.22 * side; // a raccoon's eyes look slightly outwards
       const upper = new THREE.Mesh(lid, skin);
       const lower = new THREE.Mesh(lid, skin);
       const line = new THREE.Mesh(lash, ink);
@@ -139,6 +138,35 @@ export class Packet {
       g.add(new THREE.Mesh(ball, eye), upper, lower);
       this.bones.head.add(g);
       return { g, upper, lower, side };
+    });
+  }
+
+  addWhiskers() {
+    const hair = new THREE.MeshStandardMaterial({ color: "#f4ede2", roughness: 0.6, transparent: true, opacity: 0.8 });
+    this.whiskers = [1, -1].map((side) => {
+      const g = new THREE.Group();
+      g.position.set(0.062 * side, 1.795 - this.restWorldY("head"), 0.55 - this.rest.head.z);
+      for (let i = 0; i < 5; i++) {
+        const rise = (i - 1.6) * 0.075;
+        const long = 0.40 - Math.abs(i - 2) * 0.035;
+        const curve = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(0, (i - 2) * 0.012, -i * 0.012),
+          new THREE.Vector3(side * long * 0.55, rise * 0.7 + 0.025, -0.05),
+          new THREE.Vector3(side * long, rise - 0.045, -0.22)
+        );
+        const tube = new THREE.TubeGeometry(curve, 14, 0.0027, 4);
+        // taper to a point
+        const at = tube.attributes.position, mid = new THREE.Vector3(), v = new THREE.Vector3();
+        for (let k = 0; k < at.count; k++) {
+          const f = Math.floor(k / 5) / 14;
+          curve.getPointAt(f, mid);
+          v.fromBufferAttribute(at, k).sub(mid).multiplyScalar(1 - 0.8 * f).add(mid);
+          at.setXYZ(k, v.x, v.y, v.z);
+        }
+        g.add(new THREE.Mesh(tube, hair));
+      }
+      this.bones.head.add(g);
+      return g;
     });
   }
 
@@ -155,10 +183,10 @@ export class Packet {
       eyeX: new Spring(5.5, 0.9), eyeY: new Spring(5.5, 0.9),
       yaw: new Spring(1.5, 0.62), pitch: new Spring(1.5, 0.7), roll: new Spring(1.3, 0.55),
       chestYaw: new Spring(1.0, 0.7), lean: new Spring(1.2, 0.6), sway: new Spring(0.8, 0.8),
-      squash: new Spring(3.2, 0.32), spin: new Spring(2, 1),
-      lidTop: new Spring(9, 1), lidLow: new Spring(7, 1), lidTilt: new Spring(4, 0.8, 0.08), open: new Spring(6, 0.6), smile: new Spring(3, 0.8, 0.6), pupil: new Spring(3, 0.7, 0.36),
+      squash: new Spring(3.2, 0.32),
+      lidTop: new Spring(9, 1), lidLow: new Spring(7, 1), lidTilt: new Spring(4, 0.8), open: new Spring(6, 0.6), smile: new Spring(3, 0.8, 0.6), pupil: new Spring(3, 0.7, 0.36),
       earL: new Spring(3.4, 0.28), earR: new Spring(3.1, 0.28), earTilt: new Spring(2.4, 0.5),
-      tuft: new Spring(3.6, 0.22), strL: new Spring(1.9, 0.16), strR: new Spring(2.1, 0.16), strZ: new Spring(2.0, 0.18),
+      whisk: new Spring(5, 0.25), strL: new Spring(1.9, 0.16), strR: new Spring(2.1, 0.16), strZ: new Spring(2.0, 0.18),
       wag: new Spring(1.2, 0.8),
     });
     for (const side of ["L", "R"])
@@ -191,24 +219,20 @@ export class Packet {
 
   perform(name) {
     if (this.trick && this.t - this.trick.at < TRICKS[this.trick.name].time) return;
-    const order = ["wave", "spin", "chomp"];
+    const order = ["wave", "wash", "curious"];
     const pick = name ?? order[this.nextTrick++ % order.length];
-    this.trick = { name: pick, at: this.t, fired: false };
-  }
-
-  jump(speed) {
-    this.vy = speed;
-    this.s.squash.v += 5;
+    this.trick = { name: pick, at: this.t };
   }
 
   /** Arrive by dropping onto the hill. */
   enter() {
-    this.y = 0.75;
-    this.vy = 1.2;
+    this.y = 0.28;
+    this.vy = 0.9;
     this.greet = true;
   }
 
   update(dt) {
+    if (!(dt > 0)) return; // two frames can share a timestamp, and the springs divide by dt
     // Fixed small steps keep the springs steady whatever the screen's frame rate.
     const steps = Math.max(1, Math.ceil(dt / 0.009));
     for (let i = 0; i < steps; i++) this.step(dt / steps);
@@ -223,11 +247,12 @@ export class Packet {
     const sleepy = smooth(90, 97, idle);
 
     // What this moment asks of him; a trick can override any of it.
+    // At rest his paws hang loosely in front of his belly, the way a standing raccoon holds them.
+    this.sniff = 0;
     const want = {
-      x: p.x, y: p.y, roll: 0, lean: 0, bodyYaw: 0, sway: Math.sin(t * 0.72) * 0.6,
-      armXL: 0, armYL: 0, reachL: 0, twistL: 0, curlL: 0.28, armZL: -0.42, foreXL: -0.18, foreZL: -0.12, handZL: 0,
-      armXR: 0, armYR: 0, reachR: 0, twistR: 0, curlR: 0.28, armZR: 0.42, foreXR: -0.18, foreZR: 0.12, handZR: 0,
-      lid: 0, tilt: 0.08, low: 0, open: 0, smile: 0.65, pupil: 0.54, ears: 0, wag: 0.35 + Math.min(p.speed, 3) * 0.22, spin: 0,
+      x: p.x, y: p.y, roll: 0, lean: 0, bodyYaw: 0, sway: Math.sin(t * 0.62) * 0.5,
+      ...paws({ armX: -0.24, armZ: 0.68, foreX: -1.02, foreZ: 1.10, curl: 0.4 }),
+      lid: 0, tilt: 0, low: 0, open: 0, smile: 0.55, pupil: 0.62, ears: 0, wag: 0.12 + Math.min(p.speed, 3) * 0.12,
     };
 
     // Left alone, he looks about; left longer, he nods off.
@@ -248,18 +273,18 @@ export class Packet {
       want.x *= 1 - sleepy;
       want.y = 0.75 * sleepy + 0.06 * Math.sin(t * 1.4);
       want.lid = sleepy;
-      want.tilt = 0.08 - 0.2 * sleepy;
-      want.low = 0.52 * sleepy;
+      want.tilt = -0.1 * sleepy;
+      want.low = 0.45 * sleepy;
       want.ears = -0.5 * sleepy;
       want.smile = 0.35;
       want.wag = 0.1;
     }
     if (t < (this.startle ?? 0)) {
-      Object.assign(want, { lid: -0.25, tilt: -0.1, open: 0.55, ears: 0.8, pupil: 0.30, smile: 0.1 });
+      Object.assign(want, { lid: -0.2, open: 0.25, ears: 0.8, pupil: 0.5, smile: 0.2 });
     } else if (this.excited) {
-      // Someone is hovering over "Get a quote".
-      Object.assign(want, { ears: 0.7, open: 0.5, smile: 1, pupil: 0.62, curlL: 0, curlR: 0, wag: 1.5, lean: 0.09, low: 0.22,
-        armXL: -0.55, armXR: -0.55, foreXL: -1.25, foreXR: -1.25, armZL: -0.5, armZR: 0.5 });
+      // Someone is hovering over "Get a quote": ears up, paws together, leaning in.
+      Object.assign(want, { ears: 0.8, smile: 1, open: 0.18, pupil: 0.74, wag: 0.7, lean: 0.07 },
+        TOGETHER);
     }
 
     if (this.trick) {
@@ -301,7 +326,7 @@ export class Packet {
         slam = -this.vy;
         this.y = this.vy = 0;
         s.squash.v -= slam * 3.0;
-        for (const seg of this.tail) seg.x.v += slam * 1.1;
+        for (const seg of this.tail) seg.x.v += slam * 0.45;
         if (this.greet) {
           this.greet = false;
           this.perform("wave");
@@ -321,11 +346,10 @@ export class Packet {
     s.lean.to(want.lean, dt);
     s.sway.to(want.sway, dt);
     s.squash.to(0, dt);
-    this.spin = want.spin;
 
     s.lidTop.to(shut ? 1.08 : want.lid, dt);
     s.lidTilt.to(want.tilt, dt);
-    s.lidLow.to(shut ? 0.52 : want.low, dt);
+    s.lidLow.to(shut ? 0.45 : want.low, dt);
     s.open.to(want.open, dt);
     s.smile.to(want.smile, dt);
     s.pupil.to(want.pupil, dt);
@@ -336,7 +360,7 @@ export class Packet {
     s.earL.to(-lift * 0.12, dt, -accel * 0.35 + slam * 40);
     s.earR.to(lift * 0.12, dt, -accel * 0.35 - slam * 40);
     s.earTilt.to(want.ears, dt);
-    s.tuft.to(-s.yaw.v * 0.05, dt, -accel * 0.5 + slam * 30);
+    s.whisk.to(-s.yaw.v * 0.06 + (this.sniff ?? 0) * Math.sin(t * 38), dt, slam * 20);
     s.strL.to(-s.chestYaw.v * 0.25 - s.sway.v * 0.05, dt, slam * 25);
     s.strR.to(-s.chestYaw.v * 0.25 - s.sway.v * 0.05, dt, -slam * 25);
     s.strZ.to(-s.lean.x + lift * 0.35, dt, -slam * 30);
@@ -360,7 +384,6 @@ export class Packet {
     const q = clamp(s.squash.x, -0.32, 0.3);
     b.root.scale.set(1 - q * 0.55, 1 + q, 1 - q * 0.55);
     b.root.position.y = this.y;
-    b.root.rotation.y = this.spin;
 
     const sway = s.sway.x;
     b.hips.position.x = sway * 0.022;
@@ -376,10 +399,9 @@ export class Packet {
     // Feet stay planted while the hips move over them.
     for (const [side, k] of [["L", 1], ["R", -1]]) {
       const step = this.shuffle?.side === side ? hump(0, 0.16, 0.2, 0.42, t - this.shuffle.at) : 0;
-      const tuck = smooth(0.05, 0.6, this.y) * 0.55 + step * 0.34;
+      const tuck = smooth(0.05, 0.6, this.y) * 0.3 + step * 0.16;
       b[`leg${side}`].rotation.set(-s.lean.x * 0.4 - tuck, -s.chestYaw.x * 0.25, -sway * 0.075);
-      b[`shin${side}`].rotation.x = tuck * 1.5;
-      b[`foot${side}`].rotation.set(-tuck * 0.4, 0, sway * 0.05);
+      b[`foot${side}`].rotation.set(tuck * 0.5, 0, sway * 0.05);
       b[`arm${side}`].rotation.set(s[`armX${side}`].x, s[`armY${side}`].x, s[`armZ${side}`].x + breath * 0.012 * -k);
       b[`fore${side}`].rotation.set(s[`foreX${side}`].x, 0, s[`foreZ${side}`].x);
       // a little cartoon stretch when he reaches
@@ -393,7 +415,7 @@ export class Packet {
       const ear = s[`ear${side}`];
       b[`ear${side}`].rotation.set(-s.earTilt.x * 0.10, 0, ear.x * 0.14 + k * (0.05 - s.earTilt.x * 0.30));
     }
-    b.tuft.rotation.set(s.pitch.v * -0.05, 0, s.tuft.x * 0.25);
+    this.whiskers.forEach((g, i) => g.rotation.set(0, s.whisk.x * 0.5, s.whisk.x * (i ? -0.16 : 0.16)));
     b.stringL.rotation.set(s.strZ.x * 0.35 - s.lean.x, 0, s.strL.x * 0.3);
     b.stringR.rotation.set(s.strZ.x * 0.35 - s.lean.x, 0, s.strR.x * 0.3);
     this.tail.forEach((seg, i) => b[`tail${i}`].rotation.set(seg.x.x, seg.y.x * 0.6, seg.y.x));
@@ -408,7 +430,7 @@ export class Packet {
     const closed = smooth(0.55, 0.95, s.lidTop.x);
     this.ink.color.copy(LASH).lerp(LASH_SHUT, closed);
     for (const e of this.eyes) {
-      e.g.scale.z = 0.96 - 0.16 * closed;
+      e.g.scale.z = 1 - 0.12 * closed;
       // 0 = tucked away above, 1 = closed
       e.upper.rotation.x = -0.77 + clamp(s.lidTop.x, -0.4, 1.1) * 1.12;
       e.upper.rotation.z = s.lidTilt.x * e.side;
@@ -426,66 +448,66 @@ export class Packet {
   }
 }
 
+/** The same pose for both arms; the right is the mirror of the left. */
+function paws({ armX = 0, armY = 0, armZ = 0, foreX = 0, foreZ = 0, handZ = 0, reach = 0, twist = 0, curl = 0 }) {
+  return {
+    armXL: armX, armYL: -armY, armZL: -armZ, foreXL: foreX, foreZL: -foreZ, handZL: -handZ, reachL: reach, twistL: twist, curlL: curl,
+    armXR: armX, armYR: armY, armZR: armZ, foreXR: foreX, foreZR: foreZ, handZR: handZ, reachR: reach, twistR: twist, curlR: curl,
+  };
+}
+
+// Paws meeting in front of his chest.
+const TOGETHER = paws({ armX: -0.91, armY: -0.15, armZ: 0.78, foreX: -0.22, foreZ: 1.29, curl: 0.3 });
+
 // Each trick bends what he "wants" for a while; the springs do the acting.
 const TRICKS = {
   wave: {
     time: 2.7,
     play(_, t, w) {
-      const dip = hump(0, 0.1, 0.12, 0.24, t); // a small dip first, so the lift has somewhere to come from
-      const up = hump(0.12, 0.42, 2.2, 2.6, t);
-      w.armZR = 0.42 - 1.44 * up + 0.35 * dip;
-      w.lean = 0.12 * dip - 0.03 * up;
+      const up = hump(0.05, 0.45, 2.1, 2.6, t);
+      const mix = (from, to) => from + (to - from) * up;
+      w.armXR = mix(w.armXR, -0.15);
+      w.armZR = mix(w.armZR, -0.62);
+      w.foreXR = mix(w.foreXR, -0.25);
+      w.foreZR = mix(w.foreZR, -0.62 + Math.sin(t * 10.5) * 0.30);
+      w.handZR = Math.sin(t * 10.5 - 0.7) * 0.22 * up;
       w.twistR = 1.35 * up;
-      w.curlR = 0.28 - up * (0.34 + Math.sin(t * 12.5 - 1.4) * 0.16);
-      w.armYR = 0.55 * up;
-      w.reachR = 0.42 * up;
-      w.foreZR = 0.12 + (-0.72 + Math.sin(t * 12.5) * 0.45) * up;
-      w.handZR = Math.sin(t * 12.5 - 0.7) * 0.3 * up;
-      w.roll = -0.13 * up;
-      w.open = 0.75 * hump(0.15, 0.4, 1.9, 2.3, t);
+      w.curlR = mix(w.curlR, 0.08);
+      w.roll = -0.10 * up;
       w.smile = 1;
-      w.low = 0.3 * up;
+      w.open = 0.22 * hump(0.3, 0.5, 1.8, 2.2, t);
       w.ears = 0.5 * up;
-      w.wag = 1.3;
+      w.wag = 0.6;
     },
   },
-  spin: {
-    time: 1.9,
-    play(me, t, w) {
-      const crouch = hump(0, 0.2, 0.24, 0.34, t);
-      if (crouch) me.s.squash.x += (-0.24 * crouch - me.s.squash.x) * 0.12;
-      if (t > 0.3 && !me.trick.fired) {
-        me.trick.fired = true;
-        me.jump(4.4);
-      }
-      w.spin = TAU * smooth(0.32, 0.86, t);
-      const out = hump(0.28, 0.45, 0.9, 1.2, t);
-      w.armZL = -0.42 + 1.35 * out;
-      w.armZR = 0.42 - 1.35 * out;
-      w.open = 0.9 * hump(0.3, 0.45, 1.5, 1.8, t);
-      w.smile = 1;
-      w.wag = 1.6;
-      w.low = 0.35 * hump(0.9, 1.1, 1.6, 1.85, t);
-    },
-  },
-  // "Websites with actual bite."
-  chomp: {
-    time: 2.2,
+  // Raccoons knead and rub their food between their paws. He looks down to do it.
+  wash: {
+    time: 3.0,
     play(_, t, w) {
-      const on = hump(0, 0.3, 1.5, 1.9, t);
-      const bite = Math.max(hump(0.30, 0.48, 0.56, 0.64, t), hump(0.78, 0.96, 1.04, 1.12, t), hump(1.22, 1.36, 1.42, 1.5, t));
-      w.lean = 0.20 * on;
-      w.y = w.y * (1 - on) + (0.15 - bite * 0.45) * on;
-      w.open = 1.1 * bite;
-      w.smile = 0.95;
-      w.lid = 0.12 * on;
-      w.tilt = 0.08 + 0.30 * on;
-      w.curlL = w.curlR = 0.28 + 0.5 * on; // claws
-      w.low = 0.2 * on;
-      w.ears = -0.25 * on;
-      w.armXL = w.armXR = -0.85 * on;
-      w.foreXL = w.foreXR = -0.18 - 1.15 * on;
-      w.wag = 1.2;
+      const on = hump(0, 0.35, 2.5, 2.95, t);
+      const rub = Math.sin(t * 15) * on;
+      for (const key in TOGETHER) w[key] += (TOGETHER[key] - w[key]) * on;
+      w.foreXL += rub * 0.15;
+      w.foreXR -= rub * 0.15;
+      w.x *= 1 - on;
+      w.y = w.y * (1 - on) + 0.62 * on * (1 - smooth(1.9, 2.2, t));
+      w.lean = 0.06 * on;
+      w.lid = 0.14 * on * (1 - smooth(1.9, 2.2, t));
+      w.smile = 0.8;
+    },
+  },
+  // Head on one side, nose working.
+  curious: {
+    time: 2.6,
+    play(me, t, w) {
+      const on = hump(0, 0.35, 2.0, 2.5, t);
+      w.x *= 1 - 0.7 * on;
+      w.y = w.y * (1 - on) - (0.16 + 0.07 * Math.sin(t * 11)) * on;
+      w.roll = 0.27 * on;
+      w.lean = 0.10 * on;
+      w.ears = 0.9 * on;
+      w.pupil = 0.62 + 0.12 * on;
+      me.sniff = 0.35 * hump(0.4, 0.5, 1.7, 1.9, t);
     },
   },
 };
